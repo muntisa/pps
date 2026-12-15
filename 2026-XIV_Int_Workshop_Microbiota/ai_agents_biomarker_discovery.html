@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agents for Biomarker Discovery — Workshop Presentation</title>
+<meta name="description" content="AI Agents for Biomarker Discovery: from multi-omic correlation to actionable candidates in obesity, diabetes, and age-related frailty within One Health.">
+<style>
+/* ============================================================
+   REBRAND HERE: all colors, spacing, and type live as variables
+   ============================================================ */
+:root{
+  /* Palette — deep navy, warm off-white, single teal accent */
+  --navy:        #101d33;   /* deep navy background */
+  --navy-2:      #182a47;   /* raised navy */
+  --ink:         #1c2a3a;   /* body text on light */
+  --paper:       #f7f4ee;   /* warm off-white */
+  --paper-2:     #efeae0;   /* slightly deeper off-white */
+  --teal:        #0e6f6a;   /* accessible accent (AA on paper) */
+  --teal-bright: #2bb3a3;   /* accent on dark backgrounds */
+  --muted:       #59636f;   /* secondary text on light (AA) */
+  --muted-dark:  #aab6c6;   /* secondary text on dark (AA) */
+  --line:        #d9d3c7;   /* hairlines on light */
+  --line-dark:   #2c3d5c;   /* hairlines on dark */
+  --warn:        #8a5a00;   /* caution text on light */
+
+  /* Type */
+  --font-head: Georgia, "Times New Roman", "Songti SC", serif;
+  --font-body: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --fs-kicker:  clamp(0.62rem, 1.1vw, 0.8rem);
+  --fs-h1:      clamp(1.6rem, 4.6vw, 3.2rem);
+  --fs-h2:      clamp(1.25rem, 3.2vw, 2.1rem);
+  --fs-body:    clamp(0.85rem, 1.55vw, 1.12rem);
+  --fs-small:   clamp(0.72rem, 1.25vw, 0.92rem);
+  --fs-refs:    clamp(0.5rem, 0.85vw, 0.66rem);
+
+  /* Spacing */
+  --sp-1: 0.5rem; --sp-2: 1rem; --sp-3: 1.75rem; --sp-4: 3rem;
+  --slide-pad: clamp(1.25rem, 4vw, 4rem);
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{
+  font-family:var(--font-body);
+  background:var(--navy);
+  color:var(--ink);
+  overflow:hidden;
+}
+
+/* ---------- HUD: progress, section label, counter ---------- */
+#hud{
+  position:fixed; top:0; left:0; right:0; z-index:40;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.45rem var(--slide-pad);
+  font-size:var(--fs-kicker); letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--muted-dark); pointer-events:none;
+}
+#hud .deck-title{ font-weight:600; color:var(--paper); opacity:0.85; }
+.hud-nav{ display:flex; align-items:center; gap:0.9rem; }
+#section-label{ color:var(--teal-bright); font-weight:600; }
+#progress-track{
+  position:fixed; top:0; left:0; right:0; height:3px; z-index:41;
+  background:var(--line-dark);
+}
+#progress{
+  height:100%; width:0%;
+  background:var(--teal-bright);
+  transition:width 0.35s ease;
+}
+
+/* ---------- Slides ---------- */
+main{ height:100dvh; }
+.slide{
+  display:none;
+  height:100dvh; width:100%;
+  flex-direction:column; justify-content:flex-start;
+  padding:calc(var(--slide-pad) + 1.4rem) var(--slide-pad) calc(var(--slide-pad) + 2.5rem);
+  background:var(--paper);
+  position:relative;
+  overflow-y:auto;
+}
+.slide.active{ display:flex; animation:fadein 0.4s ease; }
+@keyframes fadein{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+
+.slide-inner{ width:100%; max-width:1150px; margin:auto; }
+
+.kicker{
+  font-size:var(--fs-kicker); letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--teal); font-weight:700; margin-bottom:var(--sp-1);
+}
+h1{ font-family:var(--font-head); font-size:var(--fs-h1); line-height:1.12; color:var(--navy); font-weight:700; }
+h2{ font-family:var(--font-head); font-size:var(--fs-h2); line-height:1.15; color:var(--navy); margin-bottom:var(--sp-2); }
+.lede{ font-size:var(--fs-body); color:var(--muted); max-width:60ch; margin-top:var(--sp-1); }
+.lede-tight{ margin-bottom:0.5rem; }
+
+ul.points{ list-style:none; margin-top:var(--sp-2); }
+ul.points li{
+  font-size:var(--fs-body); line-height:1.45; color:var(--ink);
+  padding-left:1.4em; position:relative; margin-bottom:0.65em; max-width:80ch;
+}
+ul.points li::before{
+  content:""; position:absolute; left:0; top:0.55em;
+  width:0.55em; height:0.55em; background:var(--teal); border-radius:1px;
+}
+ul.points li strong{ color:var(--navy); }
+.sub{ font-size:var(--fs-small); color:var(--muted); }
+.sub-note{ margin-top:0.75rem; }
+
+/* Dark slides (title, takeaways, references) */
+.slide.dark{ background:var(--navy); color:var(--paper); }
+.slide.dark h1,.slide.dark h2{ color:var(--paper); }
+.slide.dark .kicker{ color:var(--teal-bright); }
+.slide.dark .lede,.slide.dark .sub{ color:var(--muted-dark); }
+.slide.dark ul.points li{ color:var(--paper); }
+.slide.dark ul.points li::before{ background:var(--teal-bright); }
+.slide.dark ul.points li strong{ color:#fff; }
+
+/* Layout helpers */
+.cols{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); align-items:start; margin-top:var(--sp-2); }
+.cols-64{ display:grid; grid-template-columns:3fr 2fr; gap:var(--sp-3); align-items:center; margin-top:var(--sp-2); }
+.quote{
+  font-family:var(--font-head); font-style:italic;
+  font-size:var(--fs-body); color:var(--paper);
+  border-left:4px solid var(--teal-bright); padding-left:var(--sp-2);
+  max-width:60ch; margin-top:var(--sp-3); line-height:1.5;
+}
+.message{
+  margin-top:var(--sp-2); padding:var(--sp-1) var(--sp-2);
+  background:var(--paper-2); border-left:4px solid var(--navy);
+  font-size:var(--fs-small); color:var(--ink); border-radius:0 4px 4px 0;
+}
+.slide.dark .message{ background:var(--navy-2); border-left-color:var(--teal-bright); color:var(--paper); }
+
+/* Visually hidden, still read by screen readers */
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+figure{ margin-top:var(--sp-2); }
+figcaption{ font-size:var(--fs-small); color:var(--muted); margin-top:0.5rem; max-width:75ch; }
+.slide.dark figcaption{ color:var(--muted-dark); }
+svg{ max-width:100%; height:auto; display:block; }
+svg text{ font-family:var(--font-body); }
+
+/* Slide 7 — evidence ladder diagram + text fallback (screen readers, narrow screens) */
+#case-metabolic figure{ margin-top:0.55rem; }
+.ev-fallback{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* Landscape agent/skill table */
+table.agents{ width:100%; border-collapse:collapse; font-size:var(--fs-small); margin-top:var(--sp-1); }
+table.agents thead th{
+  text-align:left; font-size:var(--fs-kicker); letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--teal); border-bottom:2px solid var(--line); padding:0.35rem 0.5rem;
+}
+table.agents td, table.agents th[scope="row"]{
+  border-bottom:1px solid var(--line); padding:0.32rem 0.45rem;
+  vertical-align:top; line-height:1.32; text-align:left;
+}
+table.agents th[scope="row"]{ font-weight:700; color:var(--navy); white-space:nowrap; }
+.tag{ display:inline-block; font-size:0.78em; font-weight:700; padding:0.05em 0.5em; border-radius:999px; margin-left:0.35em; }
+.tag.free{ background:#dcefe9; color:#0b544f; }
+.tag.preprint{ background:#e8e4f4; color:#3d3577; }
+.tag.code{ background:#e3e8ef; color:#2c3d5c; }
+a{ color:var(--teal); }
+.slide.dark a{ color:var(--teal-bright); }
+a:focus-visible, button:focus-visible{ outline:3px solid var(--teal-bright); outline-offset:2px; }
+
+/* Strengths vs failure modes */
+table.split{ width:100%; border-collapse:collapse; font-size:var(--fs-small); margin-top:var(--sp-1); }
+table.split th{ font-size:var(--fs-kicker); letter-spacing:0.1em; text-transform:uppercase; padding:0.4rem 0.6rem; text-align:left; }
+table.split th.s{ color:var(--teal); border-bottom:2px solid var(--teal); }
+table.split th.f{ color:var(--warn); border-bottom:2px solid var(--warn); }
+table.split td{ border-bottom:1px solid var(--line); padding:0.4rem 0.6rem; line-height:1.35; }
+table.split td.s{ border-left:3px solid var(--teal); }
+table.split td.f{ border-left:3px solid var(--warn); }
+
+/* What's next — five shifts */
+ol.shifts{ list-style:none; counter-reset:shift; margin-top:var(--sp-2); }
+ol.shifts li{
+  counter-increment:shift; position:relative; padding-left:2.25rem;
+  margin-bottom:0.7rem; font-size:var(--fs-body); line-height:1.4; color:var(--ink);
+  max-width:60ch;
+}
+ol.shifts li::before{
+  content:counter(shift); position:absolute; left:0; top:0.05em;
+  width:1.55rem; height:1.55rem; line-height:1.55rem; text-align:center;
+  border-radius:50%; background:var(--navy); color:var(--paper);
+  font-weight:700; font-size:0.78rem;
+}
+ol.shifts li strong{ color:var(--navy); }
+.cite{ font-size:0.82em; font-style:italic; color:var(--muted); white-space:nowrap; }
+table.cmp{ width:100%; border-collapse:collapse; font-size:var(--fs-small); margin-top:0.4rem; }
+table.cmp th{
+  font-size:0.72em; letter-spacing:0.04em; text-transform:uppercase;
+  color:var(--teal); text-align:right; padding:0.3rem 0.25rem;
+  border-bottom:2px solid var(--line); vertical-align:bottom; line-height:1.2;
+}
+table.cmp th:first-child{ text-align:left; }
+table.cmp td{ padding:0.32rem 0.25rem; border-bottom:1px solid var(--line); text-align:right; }
+table.cmp td:first-child{ text-align:left; font-weight:600; color:var(--navy); }
+table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
+.cmp-title{ font-size:var(--fs-small); color:var(--ink); line-height:1.35; }
+.cmp-title strong{ color:var(--navy); }
+.cmp-note{ font-size:var(--fs-small); color:var(--muted); margin-top:0.5rem; line-height:1.42; }
+.cmp-foot{ margin-top:0.35rem; font-size:0.82em; }
+
+/* References slide */
+.reflist{ font-size:var(--fs-refs); line-height:1.5; columns:2; column-gap:var(--sp-3); margin-top:var(--sp-2); }
+.reflist li{ margin-bottom:0.35rem; break-inside:avoid; }
+.reflist a{ overflow-wrap:anywhere; }
+.reflist ol{ margin-left:1.2em; }
+
+/* Title slide specifics — title/meta left, central question in a right panel */
+#title .title-grid{
+  display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,0.85fr);
+  gap:clamp(2rem,4vw,4rem); align-items:stretch;
+}
+#title .meta{ margin-top:var(--sp-3); font-size:var(--fs-small); color:var(--muted-dark); line-height:1.7; }
+#title .meta strong{ color:var(--paper); font-size:var(--fs-body); }
+#title .meta p{ margin-bottom:0.55rem; }
+#title .meta p:last-child{ margin-bottom:0; }
+#title .meta .role{
+  display:block; margin-top:0.05rem; font-size:0.9em; line-height:1.4;
+  color:var(--muted-dark); opacity:0.82;
+}
+#title .meta .affil{ margin-top:1.1rem; }
+#title .title-logos{ display:flex; align-items:center; gap:1.1rem; margin-top:1.15rem; }
+#title .title-logos img{ display:block; flex:none; height:34px; width:auto; }
+#title .title-logos svg{ display:block; flex:none; height:42px; width:auto; max-height:none; }
+#title .workshop{
+  margin-top:var(--sp-2); font-size:var(--fs-small); color:var(--teal-bright);
+  letter-spacing:0.06em; max-width:min(100%,82ch); line-height:1.55;
+}
+#title .title-panel{
+  background:var(--navy-2); border:1px solid var(--line-dark); border-top:4px solid var(--teal-bright);
+  border-radius:6px; padding:clamp(1.25rem,2.4vw,2rem);
+  box-shadow:0 18px 40px rgba(0,0,0,0.25);
+  display:flex; flex-direction:column;
+}
+#title .title-panel-kicker{
+  font-size:var(--fs-kicker); letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--teal-bright); font-weight:700; margin-bottom:var(--sp-2);
+}
+#title .title-lead{
+  font-family:var(--font-head); font-size:clamp(1.2rem,2vw,1.55rem);
+  line-height:1.32; color:#fff;
+}
+#title .title-lead em{ display:block; margin-top:0.1em; color:var(--teal-bright); font-style:italic; }
+#title .title-questions{
+  list-style:none; counter-reset:title-q; margin-top:auto;
+  padding-top:var(--sp-2); border-top:1px solid var(--line-dark);
+}
+#title .title-questions li{
+  counter-increment:title-q; position:relative; padding-left:2.7rem;
+  margin-bottom:1rem; font-family:var(--font-head); font-style:italic;
+  font-size:clamp(1.05rem,1.7vw,1.3rem); line-height:1.35; color:var(--paper);
+}
+#title .title-questions li:last-child{ margin-bottom:0; }
+#title .title-questions li::before{
+  content:"0" counter(title-q); position:absolute; left:0; top:0.05em;
+  width:1.9rem; height:1.9rem; line-height:1.9rem; text-align:center;
+  border-radius:50%; background:var(--teal-bright); color:var(--navy);
+  font-family:var(--font-body); font-style:normal; font-weight:700; font-size:0.8rem;
+}
+
+/* Takeaway numbers */
+.takeaways{ counter-reset:tk; margin-top:var(--sp-2); list-style:none; }
+.takeaways li{
+  counter-increment:tk; position:relative; padding-left:3.2rem; margin-bottom:var(--sp-2);
+  font-size:var(--fs-body); line-height:1.45; max-width:78ch;
+}
+.takeaways li::before{
+  content:counter(tk); position:absolute; left:0; top:0.05em;
+  width:2.2rem; height:2.2rem; line-height:2.2rem; text-align:center;
+  background:var(--teal-bright); color:var(--navy);
+  font-family:var(--font-head); font-weight:700; font-size:1.2rem; border-radius:50%;
+}
+
+/* References slide */
+.disclosure{ margin-top:var(--sp-2); font-size:var(--fs-small); color:var(--muted-dark); display:grid; grid-template-columns:1fr; gap:var(--sp-2); align-items:center; }
+.disclosure p{ margin-bottom:0.3rem; }
+
+/* ---------- Navigation chrome ---------- */
+#nav{
+  position:fixed; bottom:0.8rem; right:1rem; z-index:40; display:flex; gap:0.5rem;
+}
+#nav button{
+  font-family:var(--font-body); font-size:0.85rem; font-weight:600;
+  background:var(--navy-2); color:var(--paper); border:1px solid var(--line-dark);
+  padding:0.45rem 0.9rem; border-radius:4px; cursor:pointer;
+}
+#nav button:hover{ background:var(--teal); border-color:var(--teal); }
+#nav button:disabled{ opacity:0.4; cursor:default; }
+#nav button:disabled:hover{ background:var(--navy-2); border-color:var(--line-dark); }
+
+/* Overview (Esc) */
+#overview{
+  position:fixed; inset:0; z-index:60; background:rgba(16,29,51,0.97);
+  padding:var(--sp-4) var(--slide-pad); overflow-y:auto;
+}
+#overview[hidden]{ display:none; }
+#overview h2{ color:var(--paper); font-size:var(--fs-h2); margin-bottom:var(--sp-2); }
+#overview ol{ list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:0.75rem; }
+#overview button{
+  width:100%; text-align:left; font-family:var(--font-body);
+  background:var(--navy-2); color:var(--paper); border:1px solid var(--line-dark);
+  border-radius:4px; padding:0.8rem 1rem; cursor:pointer; font-size:var(--fs-small); line-height:1.35;
+}
+#overview button .os{ display:block; font-size:var(--fs-kicker); letter-spacing:0.12em; text-transform:uppercase; color:var(--teal-bright); margin-bottom:0.25rem; }
+#overview button:hover, #overview button:focus-visible{ border-color:var(--teal-bright); }
+#overview .close-note{ margin-top:var(--sp-2); color:var(--muted-dark); font-size:var(--fs-small); }
+
+/* ---------- Responsive: mobile / narrow ---------- */
+@media (max-width:900px){
+  .cols,.cols-64{ grid-template-columns:1fr; }
+  #title .title-grid{ grid-template-columns:1fr; gap:var(--sp-3); align-items:start; }
+  .reflist{ columns:1; }
+  table.agents{ table-layout:fixed; }
+  table.agents th[scope="row"]{ white-space:normal; width:38%; }
+  table.agents td, table.agents th, table.split td, table.split th{ overflow-wrap:anywhere; }
+  .slide{ padding-bottom:5.5rem; }
+  #nav{ bottom:0.6rem; right:0.6rem; }
+  #hud .deck-title{ display:none; }
+}
+/* Slide 7: swap the wide diagram for the readable claim list on narrow screens (screen only — print keeps the SVG) */
+@media screen and (max-width:900px){
+  #case-metabolic figure svg{ display:none; }
+  #case-metabolic .ev-fallback{
+    position:static; width:auto; height:auto; margin:0.75rem 0 0; padding:0;
+    overflow:visible; clip:auto; white-space:normal;
+    list-style:none; font-size:var(--fs-small); line-height:1.45; color:var(--ink);
+  }
+  #case-metabolic .ev-fallback li{ position:relative; padding-left:1.15em; margin-bottom:0.65rem; }
+  #case-metabolic .ev-fallback li::before{
+    content:""; position:absolute; left:0; top:0.55em; width:0.5em; height:0.5em; border-radius:1px; background:var(--teal);
+  }
+  #case-metabolic .ev-fallback li.gap::before{ background:var(--warn); }
+  #case-metabolic .ev-fallback strong{ color:var(--navy); }
+  #case-metabolic .ev-fallback li.gap > strong{ color:var(--warn); }
+  #case-metabolic .ev-fallback .ev-type{
+    display:inline-block; font-size:0.78em; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--teal); border:1px solid rgba(14,111,106,0.4); border-radius:999px;
+    padding:0 0.5em; margin:0 0.15em 0.1em 0.2em; white-space:nowrap;
+  }
+  #case-metabolic .ev-fallback li.gap .ev-type{ color:var(--warn); border-color:rgba(138,90,0,0.5); }
+}
+@media (max-width:600px){
+  .cite{ white-space:normal; }
+}
+@media (min-width:1150px){
+  .reflist{ columns:3; }
+}
+/* 4:3 screens: slightly tighter vertical rhythm */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:5/4){
+  .slide{ padding-top:calc(var(--slide-pad) + 1rem); }
+}
+
+/* Short viewports (720p projectors, laptops): compact type and spacing */
+@media (max-height:820px){
+  :root{
+    --slide-pad: clamp(1rem, 2.6vw, 2.4rem);
+    --fs-h2: clamp(1.15rem, 2.6vw, 1.7rem);
+    --fs-body: clamp(0.8rem, 1.4vw, 1rem);
+    --fs-small: clamp(0.68rem, 1.15vw, 0.84rem);
+  }
+  .slide{ padding-top:calc(var(--slide-pad) + 1.1rem); padding-bottom:calc(var(--slide-pad) + 1.3rem); }
+  ul.points li{ margin-bottom:0.45em; }
+  .cols,.cols-64{ gap:1.2rem; margin-top:1rem; }
+  h2{ margin-bottom:0.8rem; }
+  #title .meta{ margin-top:1.2rem; }
+  #title .title-panel{ padding:1.1rem 1.25rem; }
+  #title .title-lead{ font-size:clamp(1.05rem,1.7vw,1.3rem); }
+  #title .title-questions{ margin-top:auto; padding-top:1rem; }
+  #title .title-questions li{ margin-bottom:0.7rem; font-size:clamp(0.95rem,1.4vw,1.1rem); }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ animation:none !important; transition:none !important; }
+}
+
+/* ---------- Print: one landscape slide per page ---------- */
+@page{ size:A4 landscape; margin:7mm; }
+@media print{
+  :root{
+    --fs-kicker: 6.8pt;
+    --fs-h1: 26pt;
+    --fs-h2: 17.5pt;
+    --fs-body: 11pt;
+    --fs-small: 8.4pt;
+    --fs-refs: 8pt;
+    --slide-pad: 8mm;
+  }
+  body{ overflow:visible; background:#fff; }
+  #hud,#progress-track,#nav,#overview{ display:none !important; }
+  main{ height:auto; }
+  .slide{
+    display:flex !important; height:196mm; min-height:196mm; max-height:196mm;
+    page-break-after:always; break-after:page;
+    padding:6mm 8mm 8mm; animation:none !important; overflow:hidden;
+    justify-content:flex-start;
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+  .slide, .slide.active{ opacity:1 !important; transform:none !important; }
+  .slide-inner{ margin:0; max-width:none; }
+  #title .slide-inner{ margin:auto 0; }
+  .slide:last-of-type{ page-break-after:auto; }
+  svg{ max-height:88mm; width:auto; }
+  #problem svg{ max-height:72mm; }
+  #case-metabolic figure{ margin-top:1.5mm; }
+  #case-metabolic svg{ max-height:none; width:100%; height:auto; }
+  .cols,.cols-64{ gap:6mm; }
+  #title .title-grid{ grid-template-columns:1.35fr 0.85fr; gap:6mm; }
+  #title .title-panel{ padding:5mm; box-shadow:none; }
+  #title .title-lead{ font-size:13pt; }
+  #title .title-questions li{ font-size:11pt; }
+  #problem .cols-64{ grid-template-columns:3fr 2fr; }
+  #biomarkers .cols{ grid-template-columns:1fr 1fr; }
+  #whats-next .cols{ grid-template-columns:1.15fr 1fr; }
+  h2{ margin-bottom:3mm; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-track" aria-hidden="true"><div id="progress"></div></div>
+
+<header id="hud">
+  <span class="deck-title">AI Agents for Biomarker Discovery</span>
+  <span class="hud-nav"><span id="section-label"></span><span id="counter" aria-live="polite"></span></span>
+</header>
+
+<main>
+
+<!-- ============ SLIDE 1 · TITLE ============ -->
+<section class="slide dark" id="title" data-section="Opening" aria-label="Title, authors, and central question">
+  <div class="slide-inner">
+    <div class="title-grid">
+      <div class="title-main">
+        <h1>AI Agents for<br>Biomarker Discovery</h1>
+        <p class="workshop">XIV International Workshop: Microbiota, Multi-omics and Artificial Intelligence: Advancing Biomarker Discovery in Obesity, Diabetes, and Age-Related Frailty within the &ldquo;One Health&rdquo; Framework. What&rsquo;s Next?</p>
+        <div class="meta">
+          <p><strong>Cristian R. Munteanu</strong>, PhD, Prof.
+            <span class="role">UDC Group Coordinator – IMBIODIA Network</span></p>
+          <p><strong>A. Pazos-García</strong>, PhD student</p>
+          <p class="affil">RNASA · CITIC · FIC · University of A Coruña<br>
+            December 16th&ndash;18th, 2026<br>
+            <a href="mailto:c.munteanu@udc.es">c.munteanu@udc.es</a> · ORCID <a href="https://orcid.org/0000-0002-5628-2268" target="_blank" rel="noopener">0000-0002-5628-2268</a></p>
+        </div>
+        <div class="title-logos">
+          <img src="data:image/png;base64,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" alt="University of A Coruña (UDC)" width="1260" height="630">
+          <svg role="img" aria-label="CITIC — Centre for Information and Communications Technology Research" viewBox="288.07 161.19 265.75 272.89"><rect fill="#ffffff" x="484.48" y="227.78" width="18.55" height="55.65" transform="translate(-61.64 281.27) rotate(-30.01)"></rect><rect fill="#ffffff" x="516.61" y="209.23" width="18.55" height="55.64" transform="translate(-48.08 294.65) rotate(-30)"></rect><polygon fill="#ffffff" points="531.76 329.49 547.82 338.76 520.01 386.95 503.93 377.68 531.76 329.49"></polygon><polygon fill="#ffffff" points="499.64 310.95 515.71 320.21 487.88 368.41 471.81 359.13 499.64 310.95"></polygon><rect fill="#ffffff" x="393.12" y="204.28" width="55.64" height="18.55"></rect><polygon fill="#ffffff" points="326.19 275.05 342.25 284.34 370.08 236.14 354.01 226.87 326.19 275.05"></polygon><rect fill="#ffffff" x="288.19" y="227.78" width="55.64" height="18.55" transform="translate(-47.31 392.15) rotate(-59.99)"></rect><rect fill="#ffffff" x="306.73" y="330.4" width="18.55" height="55.64" transform="translate(-136.76 205.96) rotate(-30)"></rect><polygon fill="#ffffff" points="342.25 310.95 326.19 320.21 354.01 368.41 370.08 359.13 342.25 310.95"></polygon><rect fill="#ffffff" x="393.12" y="167.19" width="55.64" height="18.54"></rect><rect fill="#ffffff" x="393.12" y="204.28" width="55.64" height="18.55"></rect><rect fill="#ffffff" x="393.12" y="409.53" width="55.64" height="18.55"></rect><rect fill="#ffffff" x="393.12" y="372.44" width="55.64" height="18.55"></rect></svg>
+        </div>
+      </div>
+      <aside class="title-panel" aria-label="The central question">
+        <p class="title-panel-kicker">The central question</p>
+        <p class="title-lead">Overcoming the multi-omics bottleneck isn&rsquo;t about measuring more. <em>It&rsquo;s about reasoning across measurements.</em></p>
+        <ol class="title-questions" role="list">
+          <li>What do AI agents truly add beyond the machine learning we already use?</li>
+          <li>What can we trust today?</li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 · PROBLEM ============ -->
+<section class="slide" id="problem" data-section="The problem" aria-label="Why biomarker discovery is hard">
+  <div class="slide-inner">
+    <p class="kicker">The clinical and scientific problem</p>
+    <h2>Why Biomarker Discovery Is Hard</h2>
+    <div class="cols-64">
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Obesity, type 2 diabetes, and frailty are heterogeneous</strong> — multi-system, not single-disease entities — yet omics data are abundant.</li>
+          <li>One deep-phenotyping cohort measured <strong>1,190 metabolites (plasma), 1,462 proteins (plasma) and 708 microbial species / 15.2 M genes from faeces (metagenome)</strong> in every participant — far more than any team can interpret by hand.</li>
+          <li>Discovery is still <strong>fragmented</strong>: data analysis, literature synthesis, hypothesis generation, and experimental design are done separately, largely by hand.</li>
+          <li>The hardest step is <strong>not fitting a model</strong> — it is deciding <em>what deserves to be tested, and why</em>, then constructing a defensible rationale for that choice.</li>
+        </ul>
+        <p class="message">Agents target this fragmentation — not just prediction accuracy.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 560 355" role="img" aria-label="Funnel from about 2,650 plasma molecules in 1,408 people to 267 BMI-associated metabolites to a 66-metabolite panel validated in 466 people">
+          <polygon points="20,12 540,12 500,96 60,96" fill="#101d33"/>
+          <text x="280" y="44" text-anchor="middle" fill="#f7f4ee" font-size="18" font-weight="700">≈ 2,650 plasma molecules</text>
+          <text x="280" y="66" text-anchor="middle" fill="#c9d3df" font-size="12">1,190 metabolites · 1,462 proteins</text>
+          <text x="280" y="84" text-anchor="middle" fill="#c9d3df" font-size="12">plus faeces: 708 species · 15.2 M genes</text>
+          <polygon points="107,108 453,108 423,192 137,192" fill="#0e6f6a"/>
+          <text x="280" y="140" text-anchor="middle" fill="#f7f4ee" font-size="16.5" font-weight="700">267 BMI-associated metabolites</text>
+          <text x="280" y="163" text-anchor="middle" fill="#d3e8e5" font-size="12">stringency-filtered from 1,190 measured</text>
+          <text x="280" y="181" text-anchor="middle" fill="#d3e8e5" font-size="12">discovery cohort n = 1,408</text>
+          <polygon points="160,204 400,204 372,288 188,288" fill="#2bb3a3"/>
+          <text x="280" y="236" text-anchor="middle" fill="#101d33" font-size="16" font-weight="700">66-metabolite panel</text>
+          <text x="280" y="258" text-anchor="middle" fill="#101d33" font-size="11.5">38.6% of BMI variance</text>
+          <text x="280" y="276" text-anchor="middle" fill="#101d33" font-size="11.5">validated in n = 466</text>
+          <text x="280" y="312" text-anchor="middle" fill="#3d4a57" font-size="11.5">Higher-than-expected metBMI → 2–5× odds of</text>
+          <text x="280" y="329" text-anchor="middle" fill="#3d4a57" font-size="11.5">fatty liver, diabetes, insulin resistance.</text>
+        </svg>
+        <figcaption><p>Chakaroun et al., Nat Med 2026: ≈2,650 plasma molecules per participant, 267 after stringent association, 66 in the validated panel; the same signature predicted 30% less weight loss after bariatric surgery (n = 75).</p>
+        <p>BMI = weight ÷ height². metBMI = the BMI predicted from a person&rsquo;s plasma metabolome, so it captures metabolic dysfunction that BMI alone misses. BMI-associated metabolites = the 267 plasma metabolites that track BMI statistically — association, not causation. The panel works as a marker of risk. It doesn't identify what to treat.</p>
+		</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 · BIOMARKERS + MULTI-OMICS ============ -->
+<section class="slide" id="biomarkers" data-section="The problem" aria-label="What biomarkers are and why multi-omics matters">
+  <div class="slide-inner">
+    <p class="kicker">Plain language first</p>
+    <h2>What Is a Biomarker? Why Multi-Omics?</h2>
+    <div class="cols">
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Biomarker:</strong> a measurable trace — a microbe, metabolite, protein, or transcript — that signals a biological state or future risk.</li>
+          <li>A <em>good</em> biomarker does more than correlate: it <strong>replicates across cohorts</strong> and connects to <strong>mechanism</strong>.</li>
+          <li><strong>Discrimination on held-out data</strong> — how well a marker separates affected from unaffected people — is only the first test. <strong>Good performance is not clinical usefulness</strong>: a biomarker can reach an AUC of 0.9 and still change no decision, no outcome, and no cost. Usefulness needs evidence that acting on it helps patients.</li>
+          <li><strong>Batch effects</strong> are technical shifts between sample batches, sites, kits, or sequencing runs — unrelated to biology, yet often larger than the biological signal. If ignored, a model learns the batch instead of the disease.</li>
+        </ul>
+        <p class="message">Measurement is no longer the bottleneck. Integration is — missing values and cohort differences decide which biomarkers survive.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 520 330" role="img" aria-label="Stacked layers of omics data from genotype to microbiome">
+          <g font-size="16" font-weight="700">
+            <rect x="60" y="15"  width="400" height="52" rx="4" fill="#101d33"/>
+            <text x="260" y="38" text-anchor="middle" fill="#f7f4ee">Genomics — what could happen</text>
+            <text x="260" y="58" text-anchor="middle" fill="#aab6c6" font-size="13" font-weight="400">variants, susceptibility</text>
+            <rect x="60" y="75"  width="400" height="52" rx="4" fill="#1c3557"/>
+            <text x="260" y="98" text-anchor="middle" fill="#f7f4ee">Transcriptomics — what is expressed</text>
+            <text x="260" y="118" text-anchor="middle" fill="#aab6c6" font-size="13" font-weight="400">RNA levels, pathways</text>
+            <rect x="60" y="135" width="400" height="52" rx="4" fill="#0e6f6a"/>
+            <text x="260" y="158" text-anchor="middle" fill="#f7f4ee">Proteomics — what executes</text>
+            <text x="260" y="178" text-anchor="middle" fill="#d3e8e5" font-size="13" font-weight="400">proteins, effectors</text>
+            <rect x="60" y="195" width="400" height="52" rx="4" fill="#2bb3a3"/>
+            <text x="260" y="218" text-anchor="middle" fill="#101d33">Metabolomics — what resulted</text>
+            <text x="260" y="238" text-anchor="middle" fill="#123f3b" font-size="13" font-weight="400">closest layer to phenotype</text>
+            <rect x="60" y="255" width="400" height="52" rx="4" fill="#f7f4ee" stroke="#101d33" stroke-width="2"/>
+            <text x="260" y="278" text-anchor="middle" fill="#101d33">Microbiome — the interface</text>
+            <text x="260" y="298" text-anchor="middle" fill="#59636f" font-size="13" font-weight="400">diet · environment · host immunity</text>
+          </g>
+          <text x="260" y="325" text-anchor="middle" fill="#59636f" font-size="14" font-style="italic">Takeaway: no single layer explains metabolic risk — the signal is in the coupling.</text>
+        </svg>
+        <figcaption>Each omics layer answers a different question; obesity, T2D, and frailty span all of them simultaneously.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 · ML TO AGENTS ============ -->
+<section class="slide" id="agents" data-section="Concepts" aria-label="From machine learning to AI agents">
+  <div class="slide-inner">
+    <p class="kicker">Definitions and schematic</p>
+    <h2>From Machine Learning Models to AI Agents</h2>
+    <div class="cols-64">
+      <figure>
+        <svg viewBox="0 0 640 420" role="img" aria-label="Circular diagram of the AI agent loop: perception, planning, tool use, reflection, output, repeating">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#0e6f6a"/>
+            </marker>
+          </defs>
+          <!-- arcs -->
+          <path d="M 381,74 A 140 140 0 0 1 421,103" fill="none" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <path d="M 459,220 A 140 140 0 0 1 444,266" fill="none" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <path d="M 344,338 A 140 140 0 0 1 296,338" fill="none" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <path d="M 196,266 A 140 140 0 0 1 181,220" fill="none" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <path d="M 219,103 A 140 140 0 0 1 259,75" fill="none" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <!-- center -->
+          <text x="320" y="175" text-anchor="middle" fill="#101d33" font-size="17" font-weight="700">The agent loop</text>
+          <text x="320" y="200" text-anchor="middle" fill="#3d4a57" font-size="13">iterates until the answer</text>
+          <text x="320" y="215" text-anchor="middle" fill="#3d4a57" font-size="13">is grounded in evidence</text>
+		  
+		  <text x="320" y="240" text-anchor="middle" fill="#101d33" font-size="17" font-weight="700">LLM (reasoning core)</text>
+		  
+		  
+          <!-- nodes -->
+          <g font-size="14" font-weight="700" text-anchor="middle">
+            <circle cx="320" cy="60"  r="52" fill="#101d33"/><text x="320" y="56" fill="#f7f4ee">1 · Perceive</text><text x="320" y="74" fill="#d9e2ee" font-size="12" font-weight="400">question + data</text>
+            <circle cx="453" cy="157" r="52" fill="#1c3557"/><text x="453" y="153" fill="#f7f4ee">2 · Plan</text><text x="453" y="171" fill="#d9e2ee" font-size="12" font-weight="400">decompose steps</text>
+            <circle cx="402" cy="313" r="52" fill="#0e6f6a"/><text x="402" y="309" fill="#f7f4ee">3 · Tool use</text><text x="402" y="327" fill="#d9e2ee" font-size="12" font-weight="400">code · DBs · lit</text>
+            <circle cx="238" cy="313" r="52" fill="#2bb3a3"/><text x="238" y="309" fill="#101d33">4 · Reflect</text><text x="238" y="327" fill="#0d2f2b" font-size="12" font-weight="400">checks results</text>
+            <circle cx="187" cy="157" r="52" fill="#101d33"/><text x="187" y="153" fill="#f7f4ee">5 · Output</text><text x="187" y="171" fill="#d9e2ee" font-size="12" font-weight="400">linked answer</text>
+          </g>
+          <text x="320" y="405" text-anchor="middle" fill="#3d4a57" font-size="14" font-style="italic">Takeaway: an agent returns a workflow and a rationale — a model returns only a score.</text>
+        </svg>
+      </figure>
+      <div>
+        <ul class="points" role="list">
+          <li><strong>An ML model</strong> maps input to output: it scores, classifies, ranks — once.</li>
+          <li><strong>An AI agent</strong> (LLM + tools + a loop) decomposes a scientific question, retrieves literature, writes and executes code, inspects intermediate results, and <strong>revises its plan</strong>.</li>
+		  <li>
+		  <strong>An LLM</strong> is a model that generates text. It becomes an agent's brain when it is placed in a loop with tools and memory.
+		  </li>
+          <li>Reference architecture: <strong>planner → tool executor → verifier → grounded synthesis</strong>.</li>
+        </ul>
+        <p class="message">Key idea: the LLM <strong>orchestrates validated tools</strong>. It does not replace them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 · LANDSCAPE ============ -->
+<section class="slide" id="landscape" data-section="Landscape" aria-label="The 2025-2026 landscape of biomedical AI agents and skills">
+  <div class="slide-inner">
+    <p class="kicker">What exists today · agents and the skills they invoke</p>
+    <h2>The 2025–2026 Agent Landscape</h2>
+    <div class="cols">
+      <div>
+        <table class="agents">
+          <caption class="sr-only">Biomedical and microbiome AI agents</caption>
+          <thead>
+            <tr><th scope="colgroup" colspan="2">Biomedical &amp; microbiome agents</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row"><a href="https://github.com/snap-stanford/Biomni" target="_blank" rel="noopener">Biomni</a> <span class="tag free">open source</span></th>
+              <td>Generalist biomedical agent: retrieval-based planning + code execution across integrated tools and databases.</td></tr>
+          <tr><th scope="row"><a href="https://github.com/liu-shiqiang/CellAgent" target="_blank" rel="noopener">CellAgent</a> <span class="tag code">code available</span></th>
+              <td>Planner–executor–evaluator agents for automated single-cell RNA-seq pipelines.</td></tr>
+          <tr><th scope="row"><a href="https://arxiv.org/abs/2508.07043" target="_blank" rel="noopener">K-Dense Analyst</a> <span class="tag code">platform</span></th>
+              <td>Hierarchical multi-agent bioinformatics analysis: 29.2% on BixBench (2025).</td></tr>
+          <tr><th scope="row"><a href="https://github.com/lupantech/Eubiota" target="_blank" rel="noopener">Eubiota</a> <span class="tag free">open source</span> <span class="tag preprint">preprint</span></th>
+              <td>Multi-agent gut-microbiome discovery: planning, execution, verification, grounded synthesis.</td></tr>
+          <tr><th scope="row"><a href="https://doi.org/10.1101/2025.05.27.656480" target="_blank" rel="noopener">KODA</a> <span class="tag preprint">preprint</span></th>
+              <td>Agentic framework over a Neo4j microbiome knowledge graph (KEGG Orthology); antimicrobial target discovery.</td></tr>
+          <tr><th scope="row"><a href="https://github.com/BGI-AI-models/MetaClaw" target="_blank" rel="noopener">MetaClaw</a> <span class="tag free">open source</span> <span class="tag preprint">preprint</span></th>
+              <td>Auditable end-to-end metagenomic / multi-omics agent; rerunnable containerized workflows.</td></tr>
+          <tr><th scope="row"><a href="https://doi.org/10.1002/imt2.70149" target="_blank" rel="noopener">Wekemo Bioincloud</a> <span class="tag code">platform</span></th>
+              <td>AI-enabled web platform for standardized multi-omics data analyses. <span class="cite">Wekemo Bioincloud, iMeta 2026</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table class="agents">
+          <caption class="sr-only">Installable AI agent skills</caption>
+          <thead>
+            <tr><th scope="colgroup" colspan="2">AI agent skills — installable, all free / open source</th></tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">Dataset access</th><td><a href="https://github.com/ssinder/bioinformatics-agent-skills/blob/main/skills/ena-download/SKILL.md" target="_blank" rel="noopener">ena-download</a> (ENA; ssinder) · <a href="https://github.com/ssinder/bioinformatics-agent-skills/blob/main/skills/bio-database-fetch/SKILL.md" target="_blank" rel="noopener">bio-database-fetch</a> (ssinder)</td></tr>
+		  
+          <tr><th scope="row">Bioinformatics pipelines</th><td><a href="https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/nextflow/SKILL.md" target="_blank" rel="noopener">nextflow</a> (K-Dense) · <a href="https://github.com/ClawBio/ClawBio/blob/main/skills/nfcore-rnaseq-wrapper/SKILL.md" target="_blank" rel="noopener">nfcore-rnaseq-wrapper</a> (ClawBio)</td></tr>
+          <tr><th scope="row">Single-cell &amp; RNA-seq</th><td><a href="https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/scanpy/SKILL.md" target="_blank" rel="noopener">scanpy</a> (K-Dense) · <a href="https://github.com/ssinder/bioinformatics-agent-skills/blob/main/skills/single-cell-rnaseq/SKILL.md" target="_blank" rel="noopener">single-cell-rnaseq</a> (ssinder)</td></tr>
+          <tr><th scope="row">Metagenomics / microbiome</th><td><a href="https://github.com/ClawBio/ClawBio/blob/main/skills/claw-metagenomics/SKILL.md" target="_blank" rel="noopener">claw-metagenomics</a> (ClawBio) · <a href="https://github.com/GPTomics/bioSkills/blob/main/genome-assembly/metagenome-assembly/SKILL.md" target="_blank" rel="noopener">metagenome-assembly</a> (GPTomics)</td></tr>
+          <tr><th scope="row">Literature</th><td><a href="https://github.com/ssinder/bioinformatics-agent-skills/blob/main/skills/literature-search/SKILL.md" target="_blank" rel="noopener">literature-search</a> (ssinder) · <a href="https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/literature-review/SKILL.md" target="_blank" rel="noopener">literature-review</a> (K-Dense)</td></tr>
+          <tr><th scope="row">Docking &amp; molecular dynamics</th><td><a href="https://github.com/ssinder/bioinformatics-agent-skills/blob/main/skills/protein-docking-lightdock/SKILL.md" target="_blank" rel="noopener">protein-docking-lightdock</a> (ssinder) · <a href="https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/molecular-dynamics/SKILL.md" target="_blank" rel="noopener">molecular-dynamics</a> (K-Dense)</td></tr>
+          <tr><th scope="row">Statistics &amp; ML</th><td><a href="https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/statistical-analysis/SKILL.md" target="_blank" rel="noopener">statistical-analysis</a> (K-Dense) · <a href="https://github.com/GPTomics/bioSkills/blob/main/machine-learning/biomarker-discovery/SKILL.md" target="_blank" rel="noopener">biomarker-discovery</a> (GPTomics)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 · CASE STUDY: EUBIOTA ============ -->
+<section class="slide" id="case-eubiota" data-section="Case study" aria-label="Eubiota case study">
+  <div class="slide-inner">
+    <p class="kicker">Concrete workflow · microbiome discovery</p>
+    <h2>Spotlight: Eubiota — From Question to Wet Lab</h2>
+    <div class="cols-64">
+      <div>
+        <ul class="points" role="list">
+		  <li><a href="https://www.biorxiv.org/content/10.64898/2026.02.27.708412v1" target="_blank" rel="noopener">Eubiota</a> — a modular agentic AI for autonomous discovery in the gut microbiome. <span class="cite">Eubiota, preprint 2026</span></li>
+          <li><strong>Open-source multi-agent framework</strong> with four specialized agents: planning, execution, verification, grounded synthesis.</li>
+          <li>Reported <strong>87.7% benchmark accuracy</strong> — 10.4 points above GPT-5.1 (77.3%) — <strong>self-reported preprint figures</strong>.</li>
+          <li><strong>Case 1:</strong> Screened approximately 2,000 bacterial genes and identified the uvr–ruv DNA-repair axis (a set of genes that repair damaged DNA) as a determinant of bacterial fitness under inflammatory stress. This finding was confirmed using transposon mutants (bacteria with randomly disrupted genes) and metagenomes from patients with inflammatory bowel disease (IBD; gut microbial DNA from patient samples).</li>
+          <li><strong>Case 2:</strong> Designed a four-strain bacterial consortium (a defined community of four bacterial strains) that reduced the severity of colitis (inflammation of the colon) in mice.</li>
+          <li><strong>Case 3:</strong> Identified diet-associated metabolites that suppress NF-κB (nuclear factor kappa-B) signalling, a central pathway in inflammation.</li>
+        </ul>
+        <p class="message">A closed loop from computation to experimental validation — but the disease models are <strong>IBD and colitis</strong>, not yet obesity, T2D, or frailty.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 480 380" role="img" aria-label="Eubiota agent chain: planning, execution, verification, synthesis, then wet-lab validation behind a human gate">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#0e6f6a"/>
+            </marker>
+          </defs>
+          <g font-size="15" font-weight="700" text-anchor="middle">
+            <rect x="140" y="10"  width="200" height="48" rx="6" fill="#101d33"/><text x="240" y="40" fill="#f7f4ee">Planning agent</text>
+            <rect x="140" y="86"  width="200" height="48" rx="6" fill="#1c3557"/><text x="240" y="116" fill="#f7f4ee">Execution agent</text>
+            <rect x="140" y="162" width="200" height="48" rx="6" fill="#0e6f6a"/><text x="240" y="192" fill="#f7f4ee">Verification agent</text>
+            <rect x="140" y="238" width="200" height="48" rx="6" fill="#2bb3a3"/><text x="240" y="268" fill="#101d33">Grounded synthesis</text>
+          </g>
+          <line x1="240" y1="58"  x2="240" y2="82"  stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow2)"/>
+          <line x1="240" y1="134" x2="240" y2="158" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow2)"/>
+          <line x1="240" y1="210" x2="240" y2="234" stroke="#0e6f6a" stroke-width="2.5" marker-end="url(#arrow2)"/>
+          <line x1="240" y1="286" x2="240" y2="310" stroke="#8a5a00" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow2)"/>
+          <rect x="90" y="314" width="300" height="48" rx="6" fill="#f7f4ee" stroke="#8a5a00" stroke-width="2.5" stroke-dasharray="6 5"/>
+          <text x="240" y="335" text-anchor="middle" font-size="15" font-weight="700" fill="#8a5a00">Wet-lab validation</text>
+          <text x="240" y="353" text-anchor="middle" font-size="11.5" fill="#59636f">mutants · animal models · human metagenomes</text>
+          <text x="380" y="302" font-size="12.5" fill="#8a5a00" font-style="italic">human gate</text>
+          <text x="240" y="378" text-anchor="middle" font-size="13.5" fill="#59636f" font-style="italic">Takeaway: computation closes the loop only when the lab does too.</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 · EVIDENCE BASE: METABOLIC + FRAILTY ============ -->
+<section class="slide" id="case-metabolic" data-section="Evidence base" aria-label="Evidence base in obesity, diabetes, and frailty">
+  <div class="slide-inner">
+    <p class="kicker">What agents would work on · obesity, diabetes, frailty</p>
+    <h2>The Evidence Base Agents Will Work On</h2>
+    <p class="lede">Every result below is a <strong>multi-omics analysis or an ML model</strong> — no agentic study yet in obesity, type 2 diabetes, or frailty.</p>
+    <figure>
+      <svg viewBox="0 0 1160 482" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="ev-clip-1"><rect x="0" y="28" width="236" height="296" rx="6"/></clipPath>
+          <clipPath id="ev-clip-2"><rect x="252" y="28" width="292" height="140" rx="6"/></clipPath>
+          <clipPath id="ev-clip-3"><rect x="252" y="180" width="292" height="144" rx="6"/></clipPath>
+          <clipPath id="ev-clip-4"><rect x="560" y="28" width="292" height="296" rx="6"/></clipPath>
+        </defs>
+
+        <!-- stage labels: the ladder from association to an agentic study -->
+        <g font-size="11" font-weight="700" letter-spacing="0.12em" fill="#0e6f6a">
+          <text x="2" y="16">1 · ASSOCIATE</text>
+          <text x="253" y="16">2 · PREDICT</text>
+          <text x="561" y="16">3 · GENERATE + PERTURB</text>
+          <text x="869" y="16" fill="#8a5a00">4 · AGENTIC STUDY</text>
+        </g>
+
+        <!-- rung 1 · metBMI -->
+        <g clip-path="url(#ev-clip-1)">
+          <rect x="0" y="28" width="236" height="296" fill="#fffdf8"/>
+          <rect x="0" y="28" width="236" height="28" fill="#101d33"/>
+        </g>
+        <rect x="0.5" y="28.5" width="235" height="295" rx="6" fill="none" stroke="#d9d3c7"/>
+        <text x="16" y="46" font-size="11" font-weight="700" letter-spacing="0.09em" fill="#f7f4ee">MULTI-OMICS ANALYSIS</text>
+        <text x="16" y="90" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="700" fill="#101d33">metBMI</text>
+        <text x="16" y="134" font-size="30" font-weight="700" fill="#101d33">1,408<tspan dx="7" font-size="13" font-weight="400" fill="#59636f">people</tspan></text>
+        <text x="16" y="154" font-size="12.5" fill="#59636f">Deep multi-omics defines a</text>
+        <text x="16" y="170" font-size="12.5" fill="#59636f">metabolome-defined obesity</text>
+        <text x="16" y="212" font-size="30" font-weight="700" fill="#0e6f6a">2–5×<tspan dx="7" font-size="13" font-weight="400" fill="#59636f">odds</tspan></text>
+        <g font-size="13" fill="#1c2a3a">
+          <text x="16" y="239">Higher-than-expected metBMI →</text>
+          <text x="16" y="256">diabetes · fatty liver ·</text>
+          <text x="16" y="273">insulin resistance</text>
+        </g>
+        <text x="16" y="310" font-size="11" font-style="italic" fill="#59636f">metBMI, Nat Med 2026</text>
+
+        <!-- rung 2 · BiomeGPT (foundation model) -->
+        <g clip-path="url(#ev-clip-2)">
+          <rect x="252" y="28" width="292" height="140" fill="#fffdf8"/>
+          <rect x="252" y="28" width="292" height="28" fill="#1c3557"/>
+        </g>
+        <rect x="252.5" y="28.5" width="291" height="139" rx="6" fill="none" stroke="#d9d3c7"/>
+        <text x="268" y="46" font-size="11" font-weight="700" letter-spacing="0.09em" fill="#f7f4ee">FOUNDATION MODEL</text>
+        <text x="268" y="85" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#101d33">BiomeGPT</text>
+        <g font-size="13" fill="#1c2a3a">
+          <text x="268" y="111">Pretrained on <tspan font-weight="700" fill="#101d33">13,500</tspan> gut metagenomes</text>
+          <text x="268" y="128">across <tspan font-weight="700" fill="#101d33">34</tspan> phenotypes → predicts <tspan font-weight="700" fill="#101d33">T2D</tspan></text>
+        </g>
+        <text x="268" y="155" font-size="11" font-style="italic" fill="#59636f">BiomeGPT, preprint 2026</text>
+
+        <!-- rung 2 · OMICmAge (risk model) -->
+        <g clip-path="url(#ev-clip-3)">
+          <rect x="252" y="180" width="292" height="144" fill="#fffdf8"/>
+          <rect x="252" y="180" width="292" height="28" fill="#1c3557"/>
+        </g>
+        <rect x="252.5" y="180.5" width="291" height="143" rx="6" fill="none" stroke="#d9d3c7"/>
+        <text x="268" y="198" font-size="11" font-weight="700" letter-spacing="0.09em" fill="#f7f4ee">RISK MODEL</text>
+        <text x="268" y="236" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#101d33">OMICmAge</text>
+        <g font-size="13" fill="#1c2a3a">
+          <text x="268" y="260">Biological age from multi-omics + EHR</text>
+          <text x="268" y="276">Linked to chronic disease and mortality</text>
+          <text x="268" y="292">Validated in <tspan font-weight="700" fill="#101d33">3,451–18,672</tspan></text>
+        </g>
+        <text x="268" y="314" font-size="11" font-style="italic" fill="#59636f">OMICmAge, Nat Aging 2026</text>
+
+        <!-- rung 3 · AURORA (generative model) -->
+        <g clip-path="url(#ev-clip-4)">
+          <rect x="560" y="28" width="292" height="296" fill="#e3f3ee"/>
+          <rect x="560" y="28" width="292" height="28" fill="#0e6f6a"/>
+        </g>
+        <rect x="560.5" y="28.5" width="291" height="295" rx="6" fill="none" stroke="#0e6f6a" stroke-opacity="0.35"/>
+        <text x="576" y="46" font-size="11" font-weight="700" letter-spacing="0.09em" fill="#f7f4ee">GENERATIVE MODEL</text>
+        <text x="576" y="92" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700" fill="#101d33">AURORA</text>
+        <g>
+          <rect x="576" y="106" width="30" height="14" rx="3" fill="#101d33"/>
+          <rect x="612" y="106" width="30" height="14" rx="3" fill="#182a47"/>
+          <rect x="648" y="106" width="30" height="14" rx="3" fill="#1c3557"/>
+          <rect x="684" y="106" width="30" height="14" rx="3" fill="#16495a"/>
+          <rect x="720" y="106" width="30" height="14" rx="3" fill="#0e6f6a"/>
+          <rect x="756" y="106" width="30" height="14" rx="3" fill="#1f9188"/>
+          <rect x="792" y="106" width="30" height="14" rx="3" fill="#2bb3a3"/>
+        </g>
+        <text x="576" y="139" font-size="12.5" fill="#3d4a57">7 modalities unified in one model</text>
+        <text x="576" y="184" font-size="28" font-weight="700" fill="#101d33">581,763</text>
+        <text x="576" y="200" font-size="12" fill="#59636f">samples</text>
+        <text x="700" y="184" font-size="28" font-weight="700" fill="#101d33">425,258</text>
+        <text x="700" y="200" font-size="12" fill="#59636f">people</text>
+        <g font-size="13" fill="#1c2a3a">
+          <text x="576" y="230">Multimodal ageing clocks +</text>
+          <text x="576" y="247"><tspan font-style="italic">in silico</tspan> perturbation</text>
+        </g>
+        <text x="576" y="272" font-size="12" font-style="italic" fill="#0e6f6a">Maximum predictive power;</text>
+        <text x="576" y="288" font-size="12" font-style="italic" fill="#0e6f6a">still lacks agent autonomy.</text>
+        <text x="576" y="310" font-size="11" font-style="italic" fill="#59636f">AURORA, Cell Metab 2026</text>
+
+        <!-- rung 4 · the empty agentic rung -->
+        <rect x="869" y="29" width="290" height="294" rx="6" fill="#fbf6ea" stroke="#8a5a00" stroke-width="2" stroke-dasharray="7 6"/>
+        <text x="1014" y="132" text-anchor="middle" font-size="72" font-weight="700" fill="#8a5a00">0</text>
+        <text x="1014" y="162" text-anchor="middle" font-size="17" font-weight="700" fill="#8a5a00">studies found</text>
+        <text x="1014" y="184" text-anchor="middle" font-size="13" fill="#3d4a57">in obesity, type 2 diabetes or frailty</text>
+        <line x1="922" y1="203" x2="1106" y2="203" stroke="#dbc9a6" stroke-width="1"/>
+        <g font-size="12.5" fill="#3d4a57" text-anchor="middle">
+          <text x="1014" y="227"><tspan font-weight="700" fill="#8a5a00">What&rsquo;s missing:</tspan> an agent that</text>
+          <text x="1014" y="244">plans → uses tools → checks</text>
+          <text x="1014" y="261">its own work → validates</text>
+        </g>
+        <text x="1014" y="292" text-anchor="middle" font-size="12.5" font-style="italic" fill="#8a5a00">An open gap for this community to fill.</text>
+
+        <!-- lower strip: evidence that is not (yet) a runnable model -->
+        <text x="2" y="352" font-size="11" font-weight="700" letter-spacing="0.12em" fill="#2c3d5c">REVIEW &amp; GAP <tspan font-size="12" font-weight="400" font-style="italic" letter-spacing="0.01em" fill="#59636f">— evidence without a runnable model</tspan></text>
+
+        <!-- GLP-1 review -->
+        <rect x="0.5" y="364.5" width="571" height="85" rx="6" fill="#fffdf8" stroke="#d9d3c7"/>
+        <rect x="16" y="376" width="64" height="19" rx="9.5" fill="#e3e8ef"/>
+        <text x="48" y="389.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#2c3d5c">REVIEW</text>
+        <text x="92" y="391" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" fill="#101d33">GLP-1 receptor agonists</text>
+        <text x="16" y="415" font-size="13" fill="#1c2a3a">Response prediction from genetic · metabolic · microbial · clinical data</text>
+        <text x="16" y="433" font-size="13" fill="#1c2a3a">Review — promising, but no validated predictor yet.</text>
+        <text x="556" y="433" text-anchor="end" font-size="11" font-style="italic" fill="#59636f">Front Pharmacol 2026</text>
+
+        <!-- frailty: negative claim -->
+        <rect x="589.5" y="365.5" width="569" height="83" rx="6" fill="#fbf6ea" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <rect x="604" y="376" width="116" height="19" rx="9.5" fill="#f3e7d0"/>
+        <text x="662" y="389.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#8a5a00">NEGATIVE CLAIM</text>
+        <text x="732" y="391" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" fill="#101d33">Frailty</text>
+        <text x="604" y="415" font-size="13" fill="#1c2a3a"><tspan font-weight="700" fill="#8a5a00">No agentic study found</tspan> in our literature search — an open gap</text>
+        <text x="604" y="433" font-size="13" fill="#1c2a3a">for this community to fill.</text>
+
+        <!-- takeaway: folds in the old caveat bar -->
+        <text x="580" y="474" text-anchor="middle" font-size="13.5" font-style="italic" fill="#59636f">Takeaway: predictive models and in silico perturbation exist — but all of it is retrospective, clinical utility is unproven, and the agentic rung is empty.</text>
+      </svg>
+      <ul class="ev-fallback" role="list">
+        <li><strong>metBMI</strong> <span class="ev-type">Multi-omics analysis</span> — 1,408 people; deep multi-omics defined a metabolome-defined obesity metric; higher-than-expected metBMI carried 2–5× odds of diabetes, fatty liver and insulin resistance. <span class="cite">Nat Med 2026</span></li>
+        <li><strong>BiomeGPT</strong> <span class="ev-type">Foundation model</span> — pretrained on 13,500 human gut metagenomes across 34 phenotypes; predicts disease, including T2D. <span class="cite">Preprint 2026</span></li>
+        <li><strong>OMICmAge</strong> <span class="ev-type">Risk model</span> — biological age from multi-omics + electronic health records; linked to chronic disease and mortality; validated in 3,451–18,672. <span class="cite">Nat Aging 2026</span></li>
+        <li><strong>AURORA</strong> <span class="ev-type">Generative model</span> — 7 modalities, 581,763 samples from 425,258 people; multimodal ageing clocks and <em>in silico</em> perturbation. Maximum predictive power; still lacks agent autonomy. <span class="cite">Cell Metab 2026</span></li>
+        <li><strong>GLP-1 receptor agonists</strong> <span class="ev-type">Review</span> — response prediction from genetic, metabolic, microbial and clinical data; promising, but no validated predictor yet. <span class="cite">Front Pharmacol 2026</span></li>
+        <li class="gap"><strong>Frailty</strong> <span class="ev-type">Negative claim</span> — no agentic study found in our literature search: an open gap for this community to fill.</li>
+        <li><strong>Agentic study</strong> <span class="ev-type">Missing rung</span> — 0 studies found in obesity, type 2 diabetes or frailty. What&rsquo;s missing is an agent that plans, uses tools, checks its own work, and validates. All of this evidence is retrospective; clinical utility is unproven.</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 · PIPELINE / METHODS ============ -->
+<section class="slide" id="methods" data-section="Method" aria-label="The agentic biomarker discovery pipeline">
+  <div class="slide-inner">
+    <p class="kicker">From question to validated candidate</p>
+    <h2>The Agentic Biomarker Discovery Pipeline</h2>
+    <p class="lede lede-tight">Worked example: <em>&ldquo;Which microbial and metabolic features stratify obese individuals who progress to type 2 diabetes?&rdquo;</em></p>
+    <figure>
+      <svg viewBox="0 0 1040 330" role="img" aria-label="Pipeline: integrate, retrieve, analyse, prioritise, validate, with human gates and a provenance log">
+        <defs>
+          <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#0e6f6a"/>
+          </marker>
+        </defs>
+        <!-- human gates -->
+        <g font-size="12.5" fill="#8a5a00" font-style="italic" text-anchor="middle">
+          <rect x="45"  y="8" width="180" height="34" rx="17" fill="#f7f4ee" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="135" y="29">Human gate: cohort selection</text>
+          <rect x="445" y="8" width="170" height="34" rx="17" fill="#f7f4ee" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="530" y="29">Human gate: causal claims</text>
+          <rect x="845" y="8" width="170" height="34" rx="17" fill="#f7f4ee" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="930" y="29">Human gate: wet-lab design</text>
+        </g>
+        <g stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="5 4">
+          <line x1="135" y1="42" x2="135" y2="70"/><line x1="530" y1="42" x2="530" y2="70"/><line x1="930" y1="42" x2="930" y2="70"/>
+        </g>
+        <!-- stages -->
+        <g font-size="15" text-anchor="middle">
+          <rect x="30"  y="70" width="185" height="130" rx="6" fill="#101d33"/>
+          <text x="122" y="98"  fill="#f7f4ee" font-weight="700">1 · Integrate</text>
+          <text x="122" y="122" fill="#aab6c6" font-size="12.5">shotgun metagenomics ·</text>
+          <text x="122" y="140" fill="#aab6c6" font-size="12.5">metabolomics · proteomics ·</text>
+          <text x="122" y="158" fill="#aab6c6" font-size="12.5">clinical · wearables ·</text>
+          <text x="122" y="176" fill="#2bb3a3" font-size="12.5">exposome (One Health)</text>
+
+          <rect x="235" y="70" width="185" height="130" rx="6" fill="#1c3557"/>
+          <text x="327" y="98"  fill="#f7f4ee" font-weight="700">2 · Retrieve</text>
+          <text x="327" y="122" fill="#aab6c6" font-size="12.5">literature · pathway</text>
+          <text x="327" y="140" fill="#aab6c6" font-size="12.5">databases · prior cohorts ·</text>
+          <text x="327" y="158" fill="#aab6c6" font-size="12.5">knowledge graphs</text>
+
+          <rect x="440" y="70" width="185" height="130" rx="6" fill="#0e6f6a"/>
+          <text x="532" y="98"  fill="#f7f4ee" font-weight="700">3 · Analyse</text>
+          <text x="532" y="122" fill="#d3e8e5" font-size="12.5">batch correction ·</text>
+          <text x="532" y="140" fill="#d3e8e5" font-size="12.5">differential abundance ·</text>
+          <text x="532" y="158" fill="#d3e8e5" font-size="12.5">confounder checks</text>
+          <text x="532" y="176" fill="#d3e8e5" font-size="12.5">(medication · diet · age)</text>
+
+          <rect x="645" y="70" width="185" height="130" rx="6" fill="#2bb3a3"/>
+          <text x="737" y="98"  fill="#101d33" font-weight="700">4 · Prioritise</text>
+          <text x="737" y="122" fill="#123f3b" font-size="12.5">effect size · replication ·</text>
+          <text x="737" y="140" fill="#123f3b" font-size="12.5">biological plausibility ·</text>
+          <text x="737" y="158" fill="#123f3b" font-size="12.5">assay feasibility</text>
+
+          <rect x="850" y="70" width="185" height="130" rx="6" fill="#101d33" stroke="#8a5a00" stroke-width="2.5"/>
+          <text x="942" y="98"  fill="#f7f4ee" font-weight="700">5 · Validate</text>
+          <text x="942" y="122" fill="#aab6c6" font-size="12.5">targeted metabolomics ·</text>
+          <text x="942" y="140" fill="#aab6c6" font-size="12.5">metagenomic sequencing ·</text>
+          <text x="942" y="158" fill="#aab6c6" font-size="12.5">prospective cohort</text>
+        </g>
+        <g stroke="#0e6f6a" stroke-width="2.5">
+          <line x1="215" y1="135" x2="231" y2="135" marker-end="url(#arrow3)"/>
+          <line x1="420" y1="135" x2="436" y2="135" marker-end="url(#arrow3)"/>
+          <line x1="625" y1="135" x2="641" y2="135" marker-end="url(#arrow3)"/>
+          <line x1="830" y1="135" x2="846" y2="135" marker-end="url(#arrow3)"/>
+        </g>
+        <!-- provenance bar -->
+        <rect x="30" y="225" width="1005" height="44" rx="6" fill="#efeae0" stroke="#101d33" stroke-width="1.5"/>
+        <text x="532" y="252" text-anchor="middle" font-size="14" fill="#101d33" font-weight="700">Provenance log — data version · code version · model version · prompt version — every step logged and rerunnable</text>
+        <text x="532" y="305" text-anchor="middle" font-size="14" fill="#59636f" font-style="italic">Takeaway: the output is not &ldquo;a biomarker&rdquo; — it is a ranked, evidence-labelled hypothesis with a proposed validation path.</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9 · BENCHMARKS ============ -->
+<section class="slide" id="benchmarks" data-section="Evidence" aria-label="How good are agents: benchmarks">
+  <div class="slide-inner">
+    <p class="kicker">How good are the agents, really?</p>
+    <h2>Benchmarks: Strong on Scoped Tasks, Fragile on Open Discovery</h2>
+    <div class="cols-64">
+      <figure>
+        <svg viewBox="0 0 640 380" role="img" aria-label="Bar chart: BixBench original frontier models 17 percent; BixBench-Verified-50 with skills 88 and 98 percent">
+          <!-- gridlines -->
+          <g stroke="#d9d3c7" stroke-width="1">
+            <line x1="70" y1="300" x2="610" y2="300"/><line x1="70" y1="232.5" x2="610" y2="232.5"/>
+            <line x1="70" y1="165" x2="610" y2="165"/><line x1="70" y1="97.5" x2="610" y2="97.5"/>
+            <line x1="70" y1="30"  x2="610" y2="30"/>
+          </g>
+          <g font-size="12.5" fill="#59636f" text-anchor="end">
+            <text x="62" y="304">0</text><text x="62" y="236">25</text><text x="62" y="169">50</text>
+            <text x="62" y="101">75</text><text x="62" y="34">100</text>
+          </g>
+          <text x="20" y="165" font-size="13" fill="#59636f" transform="rotate(-90 20 165)" text-anchor="middle">Accuracy (%) on task questions</text>
+          <!-- bars: scale 2.7 px per % ; baseline y=300 -->
+          <rect x="100" y="254.1" width="105" height="45.9" fill="#8a8f98"/>
+          <text x="152" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">17%</text>
+          <rect x="285" y="62.4" width="105" height="237.6" fill="#0e6f6a"/>
+          <text x="337" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">88.0%</text>
+          <rect x="445" y="35.4" width="105" height="264.6" fill="#101d33"/>
+          <text x="497" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">98.0%</text>
+          <g font-size="12.5" fill="#59636f" text-anchor="middle">
+            <text x="152" y="320">BixBench</text>
+            <text x="152" y="336">GPT-4o + Claude 3.5</text>
+            <text x="152" y="352">(open-answer)</text>
+            <text x="337" y="320">Verified-50</text>
+            <text x="337" y="336">GPT-5.4 + skills</text>
+            <text x="497" y="320">Verified-50</text>
+            <text x="497" y="336">GPT-5.5 + skills + web</text>
+          </g>
+          <line x1="255" y1="30" x2="255" y2="340" stroke="#aab6c6" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <text x="340" y="374" text-anchor="middle" font-size="12.5" fill="#8a5a00" font-style="italic">Different models, subsets, and skill setups — not directly comparable.</text>
+        </svg>
+        <figcaption>Takeaway: the same benchmark family yields 17% or 98% depending on subset and skills — headline scores are setup-dependent.</figcaption>
+      </figure>
+      <div>
+        <ul class="points" role="list">
+          <li>On <strong>BixBench</strong> (2025), GPT-4o and Claude 3.5 Sonnet reached only <strong>17%</strong> on open-answer questions — far from reliable.</li>
+          <li>K-Dense&rsquo;s agentic platform reached <strong>29.2%</strong> on the same benchmark — better than a raw model, still far from reliable.</li>
+          <li><strong>BixBench-Verified-50</strong> revised ambiguous items; skill-augmented 2026 agents then reached <strong>88–98%</strong>. Same task family — very different story.</li>
+          <li>Robustness tests reveal <strong>failure modes</strong> even when the requested final artifacts look correct.</li>
+        </ul>
+        <p class="message">Headline scores are <strong>self-reported and subset-dependent</strong>. Agents are strong on well-scoped, verifiable analyses; open-ended discovery remains fragile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10 · LIMITATIONS ============ -->
+<section class="slide" id="limitations" data-section="Limitations" aria-label="Limitations and failure modes">
+  <div class="slide-inner">
+    <p class="kicker">The key reality check</p>
+    <h2>Limitations: Where Agents Still Fail</h2>
+    <div class="cols">
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Batch effects &amp; compositionality:</strong> compositional microbiome data and cross-cohort batch structure are easy to mishandle — including by agents — so they need explicit checks.</li>
+          <li><strong>Data leakage:</strong> benchmark items may already be present in model training data.</li>
+          <li><strong>Class imbalance</strong> and <strong>small cohorts</strong> inflate apparent performance; report confidence intervals, calibration, and external validation.</li>
+          <li><strong>Silent errors:</strong> code can run and produce plausible figures while an analytical step is wrong — expert review remains essential.</li>
+        </ul>
+        <p class="message">Agents accelerate discovery — they do not remove the need for validation, and they <strong>may widen the gap</strong> by producing candidates faster.</p>
+      </div>
+      <div>
+        <table class="split">
+          <caption class="sr-only">What agents do well versus common failure modes</caption>
+          <tr><th scope="col" class="s">What agents do well</th><th scope="col" class="f">Failure modes</th></tr>
+          <tr><td class="s">Broad exploration across modalities</td><td class="f">Confusing correlation with causation</td></tr>
+          <tr><td class="s">Rapid literature &amp; database integration</td><td class="f">Inheriting biased or incomplete training data</td></tr>
+          <tr><td class="s">Reproducible code execution</td><td class="f">Silent analytical errors without expert review</td></tr>
+          <tr><td class="s">Hypothesis generation at scale</td><td class="f">Overfitting small cohorts</td></tr>
+          <tr><td class="s">Natural-language explanation</td><td class="f">Overconfident narratives unsupported by statistics</td></tr>
+        </table>
+        <p class="sub sub-note">Internal validation performance (AUC) ≠ prospective clinical utility (multicenter, outcome-improving).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11 · ETHICS & ONE HEALTH ============ -->
+<section class="slide" id="ethics" data-section="Governance" aria-label="Ethics, privacy, and One Health considerations">
+  <div class="slide-inner">
+    <p class="kicker">Responsibility by design</p>
+    <h2>Ethical and One Health Considerations</h2>
+    <div class="cols">
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Privacy:</strong> patient and microbiome data are re-identifiable; GDPR-compliant consent, access control, and governance are mandatory — for humans, animals, and environmental samples alike.</li>
+          <li><strong>Bias &amp; generalizability:</strong> models trained in one population may not transfer across ancestries, geographies, diets, or host species.</li>
+          <li><strong>Hallucination risk:</strong> fabricated citations or analyses — every claim needs a <strong>data-linked trace</strong>.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Auditability:</strong> every step logged and rerunnable, as in registered, containerized workflows.</li>
+          <li><strong>Provenance:</strong> retain data, code, model, <em>and prompt</em> versions with every result.</li>
+          <li><strong>Uncertainty:</strong> report calibration, confidence intervals, and failure cases — not only top-ranked candidates.</li>
+          <li><strong>One Health:</strong> the same agentic infrastructure can compare human, animal, and environmental microbiomes and integrate exposome data — but only if metadata standards and provenance are first-class scientific objects.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="message">Reproducibility of agent runs is a <strong>scientific obligation</strong>, not a technical nicety.</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12 · RECOMMENDATIONS ============ -->
+<section class="slide" id="recommendations" data-section="Action" aria-label="Practical recommendations for interdisciplinary teams">
+  <div class="slide-inner">
+    <p class="kicker">For the teams in this room</p>
+    <h2>Practical Recommendations for Interdisciplinary Teams</h2>
+    <div class="cols">
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Start scoped:</strong> use agents for annotation, quality control, and differential-abundance triage — verifiable tasks first.</li>
+          <li><strong>No trace, no claim:</strong> require a data-linked, rerunnable provenance record for every statement an agent makes.</li>
+          <li><strong>Keep humans in the loop</strong> at the three gates: cohort selection, causal claims, wet-lab design.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="points" role="list">
+          <li><strong>Pre-register validation:</strong> independent cohorts and orthogonal assays before any candidate is celebrated.</li>
+          <li><strong>Invest in the bottleneck:</strong> prospective cohorts and standardized agent benchmarks for metabolic omics.</li>
+          <li><strong>Three priorities for this community:</strong> a frailty &amp; aging agent benchmark · One Health exposome agents · auditable provenance standards.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="message">The practical win is not replacing clinicians or biologists — it is <strong>shortening the path from multi-omic dataset to a defensible validation plan</strong>.</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13 · WHAT'S NEXT ============ -->
+<section class="slide" id="whats-next" data-section="What&rsquo;s next" aria-label="Five shifts shaping agentic biomarker discovery">
+  <div class="slide-inner">
+    <p class="kicker">Where the field is moving</p>
+    <h2>What&rsquo;s Next: Five Shifts</h2>
+    <div class="cols">
+      <div>
+        <ol class="shifts" role="list">
+          <li><strong>Single models → agent teams.</strong> One request now launches a team that plans, executes and cross-checks an integrated multi-omics analysis — not a single script. <span class="cite">BioGAIP, J Genet Genomics 2026</span></li>
+          <li><strong>Static markers → biological age.</strong> Microbiome and multi-omic clocks separate age-driven from metabolism-driven risk: 10,207 adults, 21 metabolic traits, divergent signatures of cardiovascular risk. <span class="cite">Wang et al., Nat Med 2024 · OMICmAge, Nat Aging 2026</span></li>
+          <li><strong>Correlation → perturbation.</strong> <em>In silico</em> knockout and intervention modelling across seven modalities — 581,763 samples — predicts response before a trial. <span class="cite">AURORA, Cell Metab 2026</span></li>
+          <li><strong>Wearables → molecular candidates.</strong> Google&rsquo;s framework turns sensor time series into ranked hypotheses, then attacks them with an 11-check adversarial battery. <span class="cite">CoDaS, arXiv 2026</span></li>
+          <li><strong>Isolated studies → One Health.</strong> The same agentic stack must reason across human, animal and environmental microbiomes — with causality and provenance intact. <span class="cite">One Exposome, Front Public Health 2026</span></li>
+        </ol>
+      </div>
+      <div>
+        <p class="cmp-title"><strong>CoDaS vs three other AI systems</strong> — 15 experts scored each report without knowing which system wrote it (7 quality criteria)</p>
+        <table class="cmp">
+          <caption class="sr-only">CoDaS compared with three other AI systems</caption>
+          <thead>
+            <tr><th scope="col">System</th><th scope="col">Mean expert<br>score /5 ↑</th><th scope="col">Text kept<br>(%) ↑</th><th scope="col">Publishable<br>reports* ↑</th><th scope="col">Safety<br>problems ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td>CoDaS</td><td>3.74</td><td>57%</td><td>10/21</td><td>3</td></tr>
+            <tr><td>AI co-scientist</td><td>2.04</td><td>30%</td><td>0/13</td><td>9</td></tr>
+            <tr><td>DS Agent</td><td>2.12</td><td>25%</td><td>0/21</td><td>16</td></tr>
+            <tr><td>Biomni</td><td>1.63</td><td>19%</td><td>0/21</td><td>26</td></tr>
+          </tbody>
+        </table>
+        <p class="cmp-note cmp-foot">*Publishable = given an &ldquo;Accept&rdquo; or &ldquo;Minor Revision&rdquo; verdict under the study&rsquo;s simulated editorial rubric.</p>
+        <p class="cmp-note">CoDaS scored highest on all seven criteria; <strong>no other system produced a publishable report</strong>. Run on 9,279 participant-observations: 41 mental-health and 25 metabolic candidates.</p>
+        <p class="cmp-note"><strong>Systems Evaluated:</strong> CoDaS (2026 — Google&rsquo;s AI Co-Data-Scientist for sensor biomarker discovery), AI co-scientist (2025 — Google&rsquo;s literature-driven hypothesis agent), DS Agent (2024 — automated Python data-science baseline), and Biomni (2025 — general-purpose biomedical coding agent).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14 · TAKEAWAYS ============ -->
+<section class="slide dark" id="takeaways" data-section="Close" aria-label="Key takeaways">
+  <div class="slide-inner">
+    <p class="kicker">Key takeaways</p>
+    <h2>What to Carry Out of This Room</h2>
+    <ol class="takeaways" role="list">
+      <li><strong>Agents are credible copilots today</strong> — for pipelines, annotation, and hypothesis triage — <strong>not autonomous discoverers</strong>. Agents explore, experts interpret, experiments validate.</li>
+      <li><strong>The bottleneck has moved from analysis to validation.</strong> Invest in prospective cohorts, external validation, and standardized agent benchmarks for metabolic omics.</li>
+      <li><strong>The evidence must remain biological.</strong> Agents compress the loop from question to candidate; causality, wet-lab validation, and clinical judgement stay human.</li>
+    </ol>
+    <p class="quote">&ldquo;Agents will not replace validation. They will decide how fast we get to it.&rdquo;</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15 · REFERENCES & DISCLOSURES ============ -->
+<section class="slide dark" id="references" data-section="Close" aria-label="References, funding, and contact">
+  <div class="slide-inner">
+    <p class="kicker">Sources and disclosure</p>
+    <h2>References, Funding, and Contact</h2>
+    <div class="reflist">
+      <ol role="list">
+        <li>Huang K, et al. Biomni: A general-purpose biomedical AI agent. bioRxiv 2025. <a href="https://doi.org/10.1101/2025.05.30.656746" target="_blank" rel="noopener">doi:10.1101/2025.05.30.656746</a> · <a href="https://github.com/snap-stanford/Biomni" target="_blank" rel="noopener">code</a></li>
+        <li>Xiao Y, et al. CellAgent: An LLM-driven multi-agent framework for automated single-cell data analysis. arXiv:2407.09811, 2024. <a href="https://arxiv.org/abs/2407.09811" target="_blank" rel="noopener">arxiv.org/abs/2407.09811</a> · <a href="https://github.com/liu-shiqiang/CellAgent" target="_blank" rel="noopener">code</a></li>
+        <li>Li O, et al. K-Dense Analyst: Towards fully automated scientific analysis. arXiv:2508.07043, 2025. <a href="https://arxiv.org/abs/2508.07043" target="_blank" rel="noopener">arxiv.org/abs/2508.07043</a></li>
+        <li>Lu P, et al. Eubiota: Modular agentic AI for autonomous discovery in the gut microbiome. Preprint 2026. <a href="https://doi.org/10.64898/2026.02.27.708412" target="_blank" rel="noopener">doi:10.64898/2026.02.27.708412</a> · <a href="https://github.com/lupantech/Eubiota" target="_blank" rel="noopener">code</a></li>
+        <li>Aminian-Dehkordi J, et al. KODA: An agentic framework for KEGG Orthology-driven discovery of antimicrobial drug targets in gut microbiome. bioRxiv 2025. <a href="https://doi.org/10.1101/2025.05.27.656480" target="_blank" rel="noopener">doi:10.1101/2025.05.27.656480</a></li>
+        <li>Zhang H, et al. MetaClaw: An auditable AI agent for end-to-end, multi-directional metagenomic and multi-omics analysis. Preprint 2026. <a href="https://doi.org/10.64898/2026.07.21.739769" target="_blank" rel="noopener">doi:10.64898/2026.07.21.739769</a> · <a href="https://github.com/BGI-AI-models/MetaClaw" target="_blank" rel="noopener">code</a></li>
+        <li>Mitchener L, et al. BixBench: A comprehensive benchmark for LLM-based agents in computational biology. arXiv:2503.00096, 2025. <a href="https://arxiv.org/abs/2503.00096" target="_blank" rel="noopener">arxiv.org/abs/2503.00096</a></li>
+        <li>Zhang X. Skill-augmented frontier agents nearly saturate BixBench-Verified-50. Preprint 2026. <a href="https://doi.org/10.64898/2026.04.28.721523" target="_blank" rel="noopener">doi:10.64898/2026.04.28.721523</a></li>
+        <li>Chakaroun RM, et al. Multi-omic definition of metabolic obesity through adipose tissue–microbiome interactions. Nat Med 2026. <a href="https://doi.org/10.1038/s41591-025-04009-7" target="_blank" rel="noopener">doi:10.1038/s41591-025-04009-7</a></li>
+        <li>Medearis NA, et al. BiomeGPT: A taxonomy-aware foundation model for the human microbiome. Preprint 2026. <a href="https://doi.org/10.64898/2026.01.05.697599" target="_blank" rel="noopener">doi:10.64898/2026.01.05.697599</a></li>
+        <li>Chen Q, et al. OMICmAge quantifies biological age by integrating multi-omics with electronic medical records. Nat Aging 2026;6(3):722–737. <a href="https://doi.org/10.1038/s43587-026-01073-7" target="_blank" rel="noopener">doi:10.1038/s43587-026-01073-7</a></li>
+        <li>Chen J, et al. AURORA: A generative AI framework unifies human multi-omics to model aging, metabolic health, and intervention response. Cell Metab 2026. <a href="https://doi.org/10.1016/j.cmet.2026.03.014" target="_blank" rel="noopener">doi:10.1016/j.cmet.2026.03.014</a></li>
+        <li>Yang T, et al. The rise and potential opportunities of large language model agents in bioinformatics and biomedicine. Brief Bioinform 2025. <a href="https://doi.org/10.1093/bib/bbaf601" target="_blank" rel="noopener">doi:10.1093/bib/bbaf601</a></li>
+        <li>Elashi AA, et al. Insights from multi-omics on GLP-1 receptor agonists in type 2 diabetes and obesity. Front Pharmacol 2026. <a href="https://doi.org/10.3389/fphar.2026.1812193" target="_blank" rel="noopener">doi:10.3389/fphar.2026.1812193</a></li>
+        <li>Coecke S, Hartung T. Towards the One Exposome: Harnessing artificial intelligence and digital health technologies across One Health toxicology, new approach methodologies, and environmental public health. Front Public Health 2026. <a href="https://doi.org/10.3389/fpubh.2026.1921273" target="_blank" rel="noopener">doi:10.3389/fpubh.2026.1921273</a></li>
+        <li>Liu Y, et al. Benchmarking LLM-based agents for single-cell omics analysis. Genome Biol 2026. <a href="https://doi.org/10.1186/s13059-026-03998-z" target="_blank" rel="noopener">doi:10.1186/s13059-026-03998-z</a></li>
+        <li>Gao Y, et al. Wekemo Bioincloud 2026: An AI-enabled platform for standardized multi-omics data analyses. iMeta 2026. <a href="https://doi.org/10.1002/imt2.70149" target="_blank" rel="noopener">doi:10.1002/imt2.70149</a></li>
+        <li>Zhang J, Guo P, Jiang G. BioGAIP: a scalable and robust LLM-powered multi-agent system for automated bioinformatics tasks. J Genet Genomics 2026. <a href="https://doi.org/10.1016/j.jgg.2026.09.013" target="_blank" rel="noopener">doi:10.1016/j.jgg.2026.09.013</a></li>
+        <li>Wang T, Shi Z, Ren H, et al. Divergent age-associated and metabolism-associated gut microbiome signatures modulate cardiovascular disease risk. Nat Med 2024;30(6):1722–1731. <a href="https://doi.org/10.1038/s41591-024-03038-y" target="_blank" rel="noopener">doi:10.1038/s41591-024-03038-y</a></li>
+        <li>Kim Y, et al. An AI Co-Data-Scientist for Prioritizing Candidate Biomarkers from Wearable Sensor Data. arXiv:2604.14615, 2026. <a href="https://arxiv.org/abs/2604.14615" target="_blank" rel="noopener">arxiv.org/abs/2604.14615</a></li>
+      </ol>
+    </div>
+    <div class="disclosure">
+      <div>
+        <p><strong>Funding.</strong> CYTED Thematic Network 226RT0193, IMBIODIA — Ibero-American Network of Multi-Omics and Artificial Intelligence for Risk Biomarker Identification in Obesity and Diabetes.</p>
+        <p><strong>Contact.</strong> Cristian R. Munteanu · <a href="mailto:c.munteanu@udc.es">c.munteanu@udc.es</a> · ORCID <a href="https://orcid.org/0000-0002-5628-2268" target="_blank" rel="noopener">0000-0002-5628-2268</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav id="nav" aria-label="Slide navigation">
+  <button type="button" id="btn-prev" aria-label="Previous slide">&larr; Prev</button>
+  <button type="button" id="btn-next" aria-label="Next slide">Next &rarr;</button>
+</nav>
+
+<div id="overview" hidden role="dialog" aria-modal="true" aria-label="Slide overview">
+  <h2>Slide overview</h2>
+  <ol id="overview-list" role="list"></ol>
+  <p class="close-note">← → or Space to navigate · Esc closes · F fullscreen · swipe on touch screens.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  if ("scrollRestoration" in history) { history.scrollRestoration = "manual"; }
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var counter = document.getElementById("counter");
+  var sectionLabel = document.getElementById("section-label");
+  var progress = document.getElementById("progress");
+  var overview = document.getElementById("overview");
+  var overviewList = document.getElementById("overview-list");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var current = 0;
+
+  function clamp(i) { return Math.max(0, Math.min(slides.length - 1, i)); }
+
+  function show(i, updateHash) {
+    current = clamp(i);
+    slides.forEach(function (s, idx) {
+      s.classList.toggle("active", idx === current);
+    });
+    counter.textContent = (current + 1) + " / " + slides.length;
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === slides.length - 1;
+    sectionLabel.textContent = slides[current].getAttribute("data-section") || "";
+    progress.style.width = (((current + 1) / slides.length) * 100) + "%";
+    if (updateHash !== false && history.replaceState) {
+      history.replaceState(null, "", "#" + slides[current].id);
+    }
+    slides[current].scrollTop = 0;
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { slides[current].scrollTop = 0; });
+  }
+
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+
+  /* Build overview list */
+  slides.forEach(function (s, idx) {
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    var heading = s.querySelector("h1, h2");
+    btn.innerHTML = '<span class="os">' + (idx + 1) + " · " + (s.getAttribute("data-section") || "") + "</span>" +
+      (heading ? heading.textContent : s.id);
+    btn.addEventListener("click", function () {
+      closeOverview();
+      show(idx);
+    });
+    li.appendChild(btn);
+    overviewList.appendChild(li);
+  });
+
+  var returnFocus = null;
+  function openOverview() {
+    if (!overview.hidden) { return; }
+    returnFocus = document.activeElement;
+    overview.hidden = false;
+    var b = overviewList.querySelector("button");
+    if (b) { b.focus(); }
+  }
+  function closeOverview() {
+    overview.hidden = true;
+    if (returnFocus && returnFocus.focus) { returnFocus.focus(); }
+    returnFocus = null;
+  }
+  function toggleOverview() { overview.hidden ? openOverview() : closeOverview(); }
+
+  /* Keyboard */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { toggleOverview(); e.preventDefault(); return; }
+    if (!overview.hidden) {
+      /* keep focus inside the overview dialog */
+      if (e.key === "Tab") {
+        var items = overview.querySelectorAll("button");
+        if (items.length) {
+          var first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+          else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+        }
+      }
+      return;
+    }
+    switch (e.key) {
+      case "ArrowRight": case "ArrowDown": case " ": case "PageDown": next(); e.preventDefault(); break;
+      case "ArrowLeft": case "ArrowUp": case "PageUp": prev(); e.preventDefault(); break;
+      case "Home": show(0); e.preventDefault(); break;
+      case "End": show(slides.length - 1); e.preventDefault(); break;
+      case "o": case "O": openOverview(); break;
+      case "f": case "F":
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        break;
+    }
+  });
+
+  /* Touch swipe */
+  var touchX = null;
+  document.addEventListener("touchstart", function (e) {
+    touchX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (touchX === null || !overview.hidden) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+    touchX = null;
+  }, { passive: true });
+
+  /* Nav buttons */
+  document.getElementById("btn-next").addEventListener("click", next);
+  document.getElementById("btn-prev").addEventListener("click", prev);
+
+  /* Hash deep links: #problem, #agents, #methods, #limitations, ... */
+  function fromHash() {
+    var id = (location.hash || "").replace(/^#/, "");
+    if (!id) return false;
+    for (var i = 0; i < slides.length; i++) {
+      if (slides[i].id === id) { show(i, false); return true; }
+    }
+    return false;
+  }
+  window.addEventListener("hashchange", fromHash);
+  if (!fromHash()) show(0);
+})();
+</script>
+</body>
+</html>
