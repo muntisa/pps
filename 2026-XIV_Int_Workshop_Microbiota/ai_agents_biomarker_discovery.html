@@ -281,6 +281,38 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
   font-family:var(--font-head); font-weight:700; font-size:1.2rem; border-radius:50%;
 }
 
+/* Slide 14 — takeaways on the left, QR panel on the right */
+#takeaways .takeaway-grid{
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  gap:clamp(2rem,4vw,4rem); align-items:center;
+}
+#takeaways .takeaway-copy{ min-width:0; }
+#takeaways .qr-panel{
+  width:clamp(250px,23vw,310px);
+  background:var(--navy-2); border:1px solid var(--line-dark); border-top:4px solid var(--teal-bright);
+  border-radius:6px; padding:clamp(1.1rem,2vw,1.5rem);
+  box-shadow:0 18px 40px rgba(0,0,0,0.25);
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+}
+#takeaways .qr-kicker{
+  font-size:var(--fs-kicker); letter-spacing:0.16em; text-transform:uppercase;
+  color:var(--teal-bright); font-weight:700; margin-bottom:0.8rem;
+}
+#takeaways .qr-tile{
+  display:block; width:100%; background:#fff; border-radius:4px;
+  padding:clamp(0.7rem,1.2vw,1rem); line-height:0;
+}
+#takeaways .qr-tile svg{ width:100%; height:auto; max-height:none; margin:0; }
+#takeaways .qr-tile:hover, #takeaways .qr-tile:focus-visible{ outline:2px solid var(--teal-bright); outline-offset:3px; }
+#takeaways .qr-caption{
+  margin-top:0.85rem; font-family:var(--font-head); font-style:italic;
+  font-size:var(--fs-small); line-height:1.35; color:var(--paper);
+}
+#takeaways .qr-url{
+  margin-top:0.3rem; font-size:clamp(0.56rem,0.8vw,0.66rem); line-height:1.4;
+  color:var(--muted-dark); overflow-wrap:anywhere;
+}
+
 /* References slide */
 .disclosure{ margin-top:var(--sp-2); font-size:var(--fs-small); color:var(--muted-dark); display:grid; grid-template-columns:1fr; gap:var(--sp-2); align-items:center; }
 .disclosure p{ margin-bottom:0.3rem; }
@@ -326,6 +358,11 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
   .slide{ padding-bottom:5.5rem; }
   #nav{ bottom:0.6rem; right:0.6rem; }
   #hud .deck-title{ display:none; }
+}
+/* Slide 14: stack takeaways above the QR panel on narrow screens (screen only — print keeps two columns) */
+@media screen and (max-width:900px){
+  #takeaways .takeaway-grid{ grid-template-columns:1fr; gap:var(--sp-3); }
+  #takeaways .qr-panel{ width:min(100%,310px); justify-self:center; }
 }
 /* Slide 7: swap the wide diagram for the readable claim list on narrow screens (screen only — print keeps the SVG) */
 @media screen and (max-width:900px){
@@ -422,6 +459,8 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
   #problem .cols-64{ grid-template-columns:3fr 2fr; }
   #biomarkers .cols{ grid-template-columns:1fr 1fr; }
   #whats-next .cols{ grid-template-columns:1.15fr 1fr; }
+  #takeaways .takeaway-grid{ gap:8mm; }
+  #takeaways .qr-panel{ width:68mm; padding:4.5mm; box-shadow:none; }
   h2{ margin-bottom:3mm; }
 }
 </style>
@@ -1100,14 +1139,24 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
 <!-- ============ SLIDE 14 · TAKEAWAYS ============ -->
 <section class="slide dark" id="takeaways" data-section="Close" aria-label="Key takeaways">
   <div class="slide-inner">
-    <p class="kicker">Key takeaways</p>
-    <h2>What to Carry Out of This Room</h2>
-    <ol class="takeaways" role="list">
-      <li><strong>Agents are credible copilots today</strong> — for pipelines, annotation, and hypothesis triage — <strong>not autonomous discoverers</strong>. Agents explore, experts interpret, experiments validate.</li>
-      <li><strong>The bottleneck has moved from analysis to validation.</strong> Invest in prospective cohorts, external validation, and standardized agent benchmarks for metabolic omics.</li>
-      <li><strong>The evidence must remain biological.</strong> Agents compress the loop from question to candidate; causality, wet-lab validation, and clinical judgement stay human.</li>
-    </ol>
-    <p class="quote">&ldquo;Agents will not replace validation. They will decide how fast we get to it.&rdquo;</p>
+    <div class="takeaway-grid">
+      <div class="takeaway-copy">
+        <p class="kicker">Key takeaways</p>
+        <h2>What to Carry Out of This Room</h2>
+        <ol class="takeaways" role="list">
+          <li><strong>Agents are credible copilots today</strong> — for pipelines, annotation, and hypothesis triage — <strong>not autonomous discoverers</strong>. Agents explore, experts interpret, experiments validate.</li>
+          <li><strong>The bottleneck has moved from analysis to validation.</strong> Invest in prospective cohorts, external validation, and standardized agent benchmarks for metabolic omics.</li>
+          <li><strong>The evidence must remain biological.</strong> Agents compress the loop from question to candidate; causality, wet-lab validation, and clinical judgement stay human.</li>
+        </ol>
+        <p class="quote">&ldquo;Agents will not replace validation. They will decide how fast we get to it.&rdquo;</p>
+      </div>
+      <aside class="qr-panel" aria-label="QR code for the online slides">
+        <p class="qr-kicker">Take the slides with you</p>
+        <a class="qr-tile" href="https://muntisa.github.io/pps/2026-XIV_Int_Workshop_Microbiota/ai_agents_biomarker_discovery.html#title" target="_blank" rel="noopener" aria-label="Open the online slides (QR code links to https://muntisa.github.io/pps/2026-XIV_Int_Workshop_Microbiota/ai_agents_biomarker_discovery.html#title)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="#101d33" d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h1v1h-1zM16 0h1v1h-1zM18 0h5v1h-5zM25 0h1v1h-1zM28 0h1v1h-1zM30 0h2v1h-2zM34 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM13 1h2v1h-2zM16 1h2v1h-2zM22 1h3v1h-3zM26 1h1v1h-1zM28 1h1v1h-1zM30 1h1v1h-1zM34 1h1v1h-1zM40 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h5v1h-5zM19 2h2v1h-2zM22 2h2v1h-2zM25 2h1v1h-1zM28 2h1v1h-1zM31 2h1v1h-1zM34 2h1v1h-1zM36 2h3v1h-3zM40 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM11 3h2v1h-2zM16 3h1v1h-1zM18 3h3v1h-3zM22 3h1v1h-1zM25 3h3v1h-3zM29 3h1v1h-1zM32 3h1v1h-1zM34 3h1v1h-1zM36 3h3v1h-3zM40 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h5v1h-5zM15 4h1v1h-1zM19 4h1v1h-1zM24 4h1v1h-1zM27 4h2v1h-2zM34 4h1v1h-1zM36 4h3v1h-3zM40 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h2v1h-2zM12 5h4v1h-4zM19 5h2v1h-2zM24 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM40 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h7v1h-7zM8 7h1v1h-1zM12 7h1v1h-1zM16 7h4v1h-4zM24 7h1v1h-1zM29 7h2v1h-2zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h2v1h-2zM14 8h1v1h-1zM17 8h2v1h-2zM21 8h1v1h-1zM23 8h2v1h-2zM26 8h2v1h-2zM29 8h2v1h-2zM34 8h1v1h-1zM37 8h1v1h-1zM39 8h2v1h-2zM1 9h1v1h-1zM4 9h1v1h-1zM7 9h2v1h-2zM11 9h1v1h-1zM14 9h1v1h-1zM18 9h4v1h-4zM23 9h1v1h-1zM25 9h1v1h-1zM28 9h2v1h-2zM31 9h6v1h-6zM38 9h1v1h-1zM40 9h1v1h-1zM3 10h2v1h-2zM6 10h3v1h-3zM10 10h2v1h-2zM13 10h1v1h-1zM17 10h1v1h-1zM20 10h2v1h-2zM23 10h3v1h-3zM28 10h2v1h-2zM34 10h3v1h-3zM38 10h2v1h-2zM3 11h1v1h-1zM5 11h1v1h-1zM11 11h2v1h-2zM14 11h2v1h-2zM20 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM32 11h3v1h-3zM39 11h2v1h-2zM0 12h1v1h-1zM2 12h2v1h-2zM5 12h4v1h-4zM11 12h2v1h-2zM14 12h1v1h-1zM16 12h1v1h-1zM19 12h1v1h-1zM22 12h2v1h-2zM25 12h2v1h-2zM31 12h2v1h-2zM35 12h1v1h-1zM37 12h2v1h-2zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h2v1h-2zM7 13h3v1h-3zM16 13h3v1h-3zM20 13h2v1h-2zM24 13h1v1h-1zM27 13h2v1h-2zM31 13h1v1h-1zM33 13h3v1h-3zM38 13h1v1h-1zM40 13h1v1h-1zM4 14h3v1h-3zM8 14h1v1h-1zM10 14h2v1h-2zM13 14h4v1h-4zM19 14h3v1h-3zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h5v1h-5zM34 14h1v1h-1zM36 14h2v1h-2zM39 14h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM7 15h3v1h-3zM12 15h1v1h-1zM15 15h1v1h-1zM20 15h5v1h-5zM26 15h1v1h-1zM28 15h1v1h-1zM31 15h2v1h-2zM34 15h1v1h-1zM36 15h2v1h-2zM3 16h1v1h-1zM6 16h3v1h-3zM10 16h3v1h-3zM14 16h1v1h-1zM16 16h1v1h-1zM18 16h1v1h-1zM20 16h6v1h-6zM27 16h1v1h-1zM30 16h3v1h-3zM36 16h2v1h-2zM40 16h1v1h-1zM0 17h2v1h-2zM3 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h3v1h-3zM17 17h2v1h-2zM20 17h6v1h-6zM27 17h1v1h-1zM32 17h2v1h-2zM35 17h1v1h-1zM37 17h1v1h-1zM39 17h1v1h-1zM1 18h1v1h-1zM5 18h2v1h-2zM9 18h1v1h-1zM12 18h1v1h-1zM15 18h3v1h-3zM20 18h2v1h-2zM24 18h1v1h-1zM26 18h3v1h-3zM33 18h1v1h-1zM36 18h3v1h-3zM2 19h1v1h-1zM4 19h2v1h-2zM8 19h2v1h-2zM11 19h2v1h-2zM14 19h1v1h-1zM19 19h1v1h-1zM22 19h3v1h-3zM26 19h5v1h-5zM35 19h1v1h-1zM37 19h2v1h-2zM2 20h1v1h-1zM5 20h2v1h-2zM8 20h2v1h-2zM12 20h3v1h-3zM16 20h1v1h-1zM18 20h1v1h-1zM21 20h1v1h-1zM26 20h6v1h-6zM34 20h1v1h-1zM36 20h1v1h-1zM38 20h1v1h-1zM40 20h1v1h-1zM1 21h2v1h-2zM4 21h1v1h-1zM9 21h1v1h-1zM11 21h2v1h-2zM15 21h6v1h-6zM22 21h2v1h-2zM27 21h2v1h-2zM31 21h1v1h-1zM34 21h3v1h-3zM39 21h2v1h-2zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h4v1h-4zM10 22h2v1h-2zM13 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM23 22h2v1h-2zM26 22h1v1h-1zM28 22h3v1h-3zM32 22h1v1h-1zM34 22h2v1h-2zM39 22h1v1h-1zM1 23h2v1h-2zM5 23h1v1h-1zM7 23h2v1h-2zM13 23h2v1h-2zM18 23h2v1h-2zM22 23h6v1h-6zM30 23h1v1h-1zM32 23h4v1h-4zM39 23h1v1h-1zM0 24h3v1h-3zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM13 24h2v1h-2zM16 24h4v1h-4zM22 24h1v1h-1zM24 24h2v1h-2zM29 24h1v1h-1zM37 24h1v1h-1zM0 25h1v1h-1zM3 25h3v1h-3zM7 25h5v1h-5zM13 25h2v1h-2zM19 25h4v1h-4zM24 25h1v1h-1zM26 25h3v1h-3zM31 25h2v1h-2zM34 25h1v1h-1zM37 25h2v1h-2zM40 25h1v1h-1zM2 26h6v1h-6zM10 26h1v1h-1zM13 26h7v1h-7zM21 26h2v1h-2zM24 26h3v1h-3zM28 26h1v1h-1zM31 26h2v1h-2zM34 26h4v1h-4zM39 26h2v1h-2zM1 27h2v1h-2zM4 27h1v1h-1zM7 27h1v1h-1zM10 27h2v1h-2zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h3v1h-3zM27 27h2v1h-2zM31 27h2v1h-2zM34 27h2v1h-2zM37 27h1v1h-1zM40 27h1v1h-1zM1 28h3v1h-3zM6 28h3v1h-3zM12 28h1v1h-1zM16 28h3v1h-3zM20 28h4v1h-4zM29 28h5v1h-5zM36 28h2v1h-2zM40 28h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM25 29h4v1h-4zM30 29h1v1h-1zM32 29h1v1h-1zM37 29h1v1h-1zM0 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h2v1h-2zM16 30h3v1h-3zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h4v1h-4zM37 30h2v1h-2zM4 31h2v1h-2zM7 31h1v1h-1zM11 31h3v1h-3zM15 31h3v1h-3zM23 31h2v1h-2zM29 31h4v1h-4zM34 31h1v1h-1zM36 31h1v1h-1zM38 31h2v1h-2zM1 32h10v1h-10zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h2v1h-2zM26 32h2v1h-2zM29 32h11v1h-11zM8 33h1v1h-1zM12 33h1v1h-1zM18 33h4v1h-4zM23 33h1v1h-1zM25 33h1v1h-1zM27 33h2v1h-2zM30 33h3v1h-3zM36 33h1v1h-1zM40 33h1v1h-1zM0 34h7v1h-7zM8 34h1v1h-1zM10 34h1v1h-1zM13 34h3v1h-3zM17 34h1v1h-1zM22 34h2v1h-2zM28 34h1v1h-1zM31 34h2v1h-2zM34 34h1v1h-1zM36 34h1v1h-1zM39 34h1v1h-1zM0 35h1v1h-1zM6 35h1v1h-1zM8 35h1v1h-1zM12 35h2v1h-2zM15 35h1v1h-1zM18 35h2v1h-2zM22 35h5v1h-5zM28 35h1v1h-1zM32 35h1v1h-1zM36 35h1v1h-1zM39 35h1v1h-1zM0 36h1v1h-1zM2 36h3v1h-3zM6 36h1v1h-1zM11 36h1v1h-1zM13 36h2v1h-2zM16 36h1v1h-1zM18 36h2v1h-2zM22 36h2v1h-2zM25 36h2v1h-2zM28 36h2v1h-2zM32 36h5v1h-5zM38 36h1v1h-1zM40 36h1v1h-1zM0 37h1v1h-1zM2 37h3v1h-3zM6 37h1v1h-1zM8 37h2v1h-2zM12 37h2v1h-2zM15 37h2v1h-2zM18 37h2v1h-2zM23 37h4v1h-4zM28 37h1v1h-1zM30 37h2v1h-2zM36 37h2v1h-2zM40 37h1v1h-1zM0 38h1v1h-1zM2 38h3v1h-3zM6 38h1v1h-1zM8 38h2v1h-2zM11 38h4v1h-4zM19 38h2v1h-2zM24 38h1v1h-1zM26 38h1v1h-1zM28 38h3v1h-3zM32 38h1v1h-1zM35 38h1v1h-1zM38 38h3v1h-3zM0 39h1v1h-1zM6 39h1v1h-1zM11 39h1v1h-1zM13 39h2v1h-2zM16 39h2v1h-2zM19 39h1v1h-1zM21 39h3v1h-3zM28 39h1v1h-1zM30 39h4v1h-4zM36 39h2v1h-2zM39 39h1v1h-1zM0 40h7v1h-7zM8 40h3v1h-3zM12 40h5v1h-5zM20 40h3v1h-3zM25 40h1v1h-1zM28 40h1v1h-1zM30 40h1v1h-1zM32 40h1v1h-1zM34 40h1v1h-1zM39 40h1v1h-1z"/></svg></a>
+        <p class="qr-caption">Scan to open the live deck</p>
+        <p class="qr-url">muntisa.github.io/pps/<br>2026-XIV_Int_Workshop_Microbiota/<br>ai_agents_biomarker_discovery.html#title</p>
+      </aside>
+    </div>
   </div>
 </section>
 
