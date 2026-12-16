@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#101d33">
+<meta name="author" content="Cristian R. Munteanu">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Agents for Biomarker Discovery — Workshop Presentation</title>
 <meta name="description" content="AI Agents for Biomarker Discovery: from multi-omic correlation to actionable candidates in obesity, diabetes, and age-related frailty within One Health.">
@@ -123,7 +125,7 @@ ul.points li strong{ color:var(--navy); }
   font-family:var(--font-head); font-style:italic;
   font-size:var(--fs-body); color:var(--paper);
   border-left:4px solid var(--teal-bright); padding-left:var(--sp-2);
-  max-width:60ch; margin-top:var(--sp-3); line-height:1.5;
+  max-width:70ch; margin-top:var(--sp-3); line-height:1.5;
 }
 .message{
   margin-top:var(--sp-2); padding:var(--sp-1) var(--sp-2);
@@ -463,6 +465,123 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
   #takeaways .qr-panel{ width:68mm; padding:4.5mm; box-shadow:none; }
   h2{ margin-bottom:3mm; }
 }
+
+/* ============================================================
+   PUBLICATION LAYER — typography, figures, tables, chrome.
+   Screen-only so the existing A4 print layout is unchanged.
+   ============================================================ */
+@media screen{
+:root{
+  --font-head:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --font-body:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --fs-refs:clamp(0.62rem,0.95vw,0.76rem);
+}
+body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; font-kerning:normal; }
+h1,h2{ text-wrap:balance; letter-spacing:-0.012em; }
+ul.points li,.message,figcaption,.lede{ text-wrap:pretty; }
+
+/* Titles: short teal rule over a hairline */
+h2{
+  padding-bottom:0.6rem;
+  background:linear-gradient(90deg,var(--teal) 0 3.5rem,var(--line) 3.5rem 100%) left bottom/100% 2px no-repeat;
+}
+.slide.dark h2,#overview h2{ background:linear-gradient(90deg,var(--teal-bright) 0 3.5rem,var(--line-dark) 3.5rem 100%) left bottom/100% 2px no-repeat; }
+#overview h2{ background:none; padding:0; }
+.kicker::before{ content:""; display:inline-block; width:1.6rem; height:2px; background:currentColor; vertical-align:middle; margin-right:0.6rem; }
+
+/* Surfaces */
+.slide:not(.dark){ background:linear-gradient(180deg,#fbf9f4 0%,var(--paper) 100%); }
+.slide.dark{
+  background:radial-gradient(120% 90% at 88% 0%,#1f3d63 0%,transparent 55%),
+             radial-gradient(90% 70% at 0% 100%,rgba(43,179,163,0.13),transparent 60%),var(--navy);
+}
+
+/* Key-message callout: serif, tinted */
+.message{
+  font-family:var(--font-head); font-size:calc(var(--fs-small) * 1.12); line-height:1.5;
+  border-left-width:3px; background:linear-gradient(90deg,rgba(14,111,106,0.09),rgba(14,111,106,0.02));
+}
+.slide.dark .message{ background:linear-gradient(90deg,rgba(43,179,163,0.16),rgba(43,179,163,0.03)); }
+
+/* Numbered figures: "FIGURE n" label above every caption (deck-wide numbering assigned in script below;
+   CSS counters remain only as a no-script fallback because display:none slides do not increment them) */
+main{ counter-reset:fig; }
+figure:not([hidden]):has(> figcaption){ counter-increment:fig; }
+figcaption{ border-top:1px solid var(--line); padding-top:0.5rem; }
+.slide.dark figcaption{ border-top-color:var(--line-dark); }
+figcaption::before{
+  content:var(--fig-label, "Figure " counter(fig)); display:block; margin-bottom:0.2rem;
+  font-size:0.82em; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal);
+}
+.slide.dark figcaption::before{ color:var(--teal-bright); }
+
+/* Tables: booktabs rules, tabular numerals */
+table.agents,table.cmp,table.split{ border-top:2px solid var(--navy); font-variant-numeric:tabular-nums; }
+table.agents,table.cmp{ border-bottom:2px solid var(--navy); }
+table.agents thead th,table.cmp th{ color:var(--navy); border-bottom:1px solid var(--navy); }
+table.agents tbody tr:last-child td,table.agents tbody tr:last-child th,table.cmp tr:last-child td{ border-bottom:0; }
+table.agents tbody tr:hover td,table.agents tbody tr:hover th{ background:rgba(14,111,106,0.05); }
+.cite{ font-style:normal; font-variant:small-caps; letter-spacing:0.03em; }
+
+/* Chrome that adapts to light vs dark slides */
+#hud{ transition:color .3s ease; }
+body.on-light #hud{ color:var(--muted); }
+body.on-light #hud .deck-title{ color:var(--navy); opacity:1; }
+body.on-light #section-label{ color:var(--teal); }
+body.on-light #progress-track{ background:var(--line); }
+body.on-light #progress{ background:var(--teal); }
+#counter{ font-variant-numeric:tabular-nums; }
+#folio{
+  position:fixed; left:var(--slide-pad); bottom:0.9rem; z-index:39; pointer-events:none;
+  font-size:var(--fs-kicker); letter-spacing:0.12em; text-transform:uppercase; color:var(--muted-dark);
+}
+body.on-light #folio{ color:var(--muted); }
+@media (max-width:900px){ #folio{ display:none; } }
+
+/* Staggered reveal of each slide's blocks */
+.slide.active{ animation:none; }
+.slide.active .slide-inner > *{ animation:rise .55s cubic-bezier(.2,.7,.2,1) both; }
+.slide.active .slide-inner > *:nth-child(2){ animation-delay:.06s; }
+.slide.active .slide-inner > *:nth-child(3){ animation-delay:.12s; }
+.slide.active .slide-inner > *:nth-child(n+4){ animation-delay:.18s; }
+@keyframes rise{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+}
+/* ============ LARGE-DISPLAY LAYER: type and layout scale with the screen (16:9 unit) ============ */
+@media screen and (min-width:901px){
+:root{
+  --u:min(1vw,1.78vh);
+  --slide-pad:calc(var(--u)*2.4);
+  --fs-kicker:max(11px,calc(var(--u)*0.82));
+  --fs-h1:calc(var(--u)*3.9);
+  --fs-h2:max(24px,calc(var(--u)*2.7));
+  --fs-body:max(15px,calc(var(--u)*1.42));
+  --fs-small:max(13px,calc(var(--u)*1.16));
+  --fs-refs:max(10.5px,calc(var(--u)*0.86));
+}
+.slide{ padding:calc(var(--slide-pad) + var(--u)*1.6) var(--slide-pad) calc(var(--slide-pad) + var(--u)*1.8); }
+.slide-inner{ max-width:calc(var(--u)*92); }
+.lede{ max-width:72ch; }
+ul.points li{ margin-bottom:0.7em; line-height:1.42; }
+.cols,.cols-64{ gap:calc(var(--u)*2.4); margin-top:calc(var(--u)*1.1); }
+figcaption{ max-width:none; }
+table.agents td,table.agents th[scope="row"]{ padding:0.38em 0.55em; }
+table.split td{ padding:0.42em 0.7em; }
+table.cmp td{ padding:0.36em 0.3em; }
+#nav button{ font-size:max(14px,calc(var(--u)*0.9)); padding:0.5em 1em; }
+#title .title-grid{ grid-template-columns:minmax(0,1.3fr) minmax(0,0.9fr); gap:calc(var(--u)*3.4); }
+#title .title-logos img{ height:calc(var(--u)*2.3); }
+#title .title-logos svg{ height:calc(var(--u)*2.8); }
+#title .title-lead{ font-size:calc(var(--u)*2); }
+#title .title-questions li{ font-size:calc(var(--u)*1.45); padding-left:calc(var(--u)*3); }
+#title .title-panel-kicker{ font-size:var(--fs-kicker); }
+#title .workshop{ max-width:none; }
+/* Slides 6 and 9: fit the full-width layout without shrink-to-fit zoom */
+#case-eubiota .cols-64{ gap:calc(var(--u)*1.8); }
+#case-eubiota ul.points{ font-size:max(15px,calc(var(--u)*1.32)); }
+#case-eubiota ul.points li{ line-height:1.3; margin-bottom:0.24em; }
+#benchmarks .cols-64{ grid-template-columns:1fr 1.3fr; }
+}
+@media print{ #folio{ display:none !important; } .slide-inner{ zoom:1 !important; } }
 </style>
 </head>
 <body>
@@ -473,6 +592,7 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
   <span class="deck-title">AI Agents for Biomarker Discovery</span>
   <span class="hud-nav"><span id="section-label"></span><span id="counter" aria-live="polite"></span></span>
 </header>
+<div id="folio" aria-hidden="true">IMBIODIA · CYTED 226RT0193</div>
 
 <main>
 
@@ -524,7 +644,7 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
         <p class="message">Agents target this fragmentation — not just prediction accuracy.</p>
       </div>
       <figure>
-        <svg viewBox="0 0 560 355" role="img" aria-label="Funnel from about 2,650 plasma molecules in 1,408 people to 267 BMI-associated metabolites to a 66-metabolite panel validated in 466 people">
+        <svg viewBox="0 0 560 355" role="img" aria-label="Funnel from about 2,650 plasma molecules in 1,408 people to 267 BMI-associated metabolites to a 66-metabolite panel; the 267-metabolite model was validated externally in 466 people">
           <polygon points="20,12 540,12 500,96 60,96" fill="#101d33"/>
           <text x="280" y="44" text-anchor="middle" fill="#f7f4ee" font-size="18" font-weight="700">≈ 2,650 plasma molecules</text>
           <text x="280" y="66" text-anchor="middle" fill="#c9d3df" font-size="12">1,190 metabolites · 1,462 proteins</text>
@@ -532,15 +652,15 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
           <polygon points="107,108 453,108 423,192 137,192" fill="#0e6f6a"/>
           <text x="280" y="140" text-anchor="middle" fill="#f7f4ee" font-size="16.5" font-weight="700">267 BMI-associated metabolites</text>
           <text x="280" y="163" text-anchor="middle" fill="#d3e8e5" font-size="12">stringency-filtered from 1,190 measured</text>
-          <text x="280" y="181" text-anchor="middle" fill="#d3e8e5" font-size="12">discovery cohort n = 1,408</text>
+          <text x="280" y="181" text-anchor="middle" fill="#d3e8e5" font-size="12">n = 1,408; external validation n = 466 (R² 0.52)</text>
           <polygon points="160,204 400,204 372,288 188,288" fill="#2bb3a3"/>
           <text x="280" y="236" text-anchor="middle" fill="#101d33" font-size="16" font-weight="700">66-metabolite panel</text>
           <text x="280" y="258" text-anchor="middle" fill="#101d33" font-size="11.5">38.6% of BMI variance</text>
-          <text x="280" y="276" text-anchor="middle" fill="#101d33" font-size="11.5">validated in n = 466</text>
+          <text x="280" y="276" text-anchor="middle" fill="#101d33" font-size="11.5">vs 40% for the full 267</text>
           <text x="280" y="312" text-anchor="middle" fill="#3d4a57" font-size="11.5">Higher-than-expected metBMI → 2–5× odds of</text>
           <text x="280" y="329" text-anchor="middle" fill="#3d4a57" font-size="11.5">fatty liver, diabetes, insulin resistance.</text>
         </svg>
-        <figcaption><p>Chakaroun et al., Nat Med 2026: ≈2,650 plasma molecules per participant, 267 after stringent association, 66 in the validated panel; the same signature predicted 30% less weight loss after bariatric surgery (n = 75).</p>
+        <figcaption><p>Chakaroun et al., Nat Med 2026: ≈2,650 plasma molecules per participant, 267 after stringent association (external validation in n = 466: 52% of BMI variance), 66 in a reduced panel that explains 38.6% of BMI variance, close to the 40% of the full 267-metabolite model; the same signature predicted 30% less weight loss after bariatric surgery (n = 75).</p>
         <p>BMI = weight ÷ height². metBMI = the BMI predicted from a person&rsquo;s plasma metabolome, so it captures metabolic dysfunction that BMI alone misses. BMI-associated metabolites = the 267 plasma metabolites that track BMI statistically — association, not causation. The panel works as a marker of risk. It doesn't identify what to treat.</p>
 		</figcaption>
       </figure>
@@ -661,7 +781,7 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
           <tr><th scope="row"><a href="https://github.com/liu-shiqiang/CellAgent" target="_blank" rel="noopener">CellAgent</a> <span class="tag code">code available</span></th>
               <td>Planner–executor–evaluator agents for automated single-cell RNA-seq pipelines.</td></tr>
           <tr><th scope="row"><a href="https://arxiv.org/abs/2508.07043" target="_blank" rel="noopener">K-Dense Analyst</a> <span class="tag code">platform</span></th>
-              <td>Hierarchical multi-agent bioinformatics analysis: 29.2% on BixBench (2025).</td></tr>
+              <td>Hierarchical multi-agent bioinformatics analysis: 29.2% on the original BixBench release (arXiv v1; 34.4% in v2).</td></tr>
           <tr><th scope="row"><a href="https://github.com/lupantech/Eubiota" target="_blank" rel="noopener">Eubiota</a> <span class="tag free">open source</span> <span class="tag preprint">preprint</span></th>
               <td>Multi-agent gut-microbiome discovery: planning, execution, verification, grounded synthesis.</td></tr>
           <tr><th scope="row"><a href="https://doi.org/10.1101/2025.05.27.656480" target="_blank" rel="noopener">KODA</a> <span class="tag preprint">preprint</span></th>
@@ -705,9 +825,9 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
         <ul class="points" role="list">
 		  <li><a href="https://www.biorxiv.org/content/10.64898/2026.02.27.708412v1" target="_blank" rel="noopener">Eubiota</a> — a modular agentic AI for autonomous discovery in the gut microbiome. <span class="cite">Eubiota, preprint 2026</span></li>
           <li><strong>Open-source multi-agent framework</strong> with four specialized agents: planning, execution, verification, grounded synthesis.</li>
-          <li>Reported <strong>87.7% benchmark accuracy</strong> — 10.4 points above GPT-5.1 (77.3%) — <strong>self-reported preprint figures</strong>.</li>
+          <li>Reported <strong>87.7% average accuracy across six benchmarks</strong> — 10.4 points above GPT-5.1 (77.3%) — <strong>self-reported preprint figures</strong>.</li>
           <li><strong>Case 1:</strong> Screened approximately 2,000 bacterial genes and identified the uvr–ruv DNA-repair axis (a set of genes that repair damaged DNA) as a determinant of bacterial fitness under inflammatory stress. This finding was confirmed using transposon mutants (bacteria with randomly disrupted genes) and metagenomes from patients with inflammatory bowel disease (IBD; gut microbial DNA from patient samples).</li>
-          <li><strong>Case 2:</strong> Designed a four-strain bacterial consortium (a defined community of four bacterial strains) that reduced the severity of colitis (inflammation of the colon) in mice.</li>
+          <li><strong>Case 2:</strong> Designed a four-strain bacterial consortium (a defined community of four bacterial strains) that reduced the severity of colitis (inflammation of the colon) in mice. It also generated a commensal-sparing antibiotic cocktail.</li>
           <li><strong>Case 3:</strong> Identified diet-associated metabolites that suppress NF-κB (nuclear factor kappa-B) signalling, a central pathway in inflammation.</li>
         </ul>
         <p class="message">A closed loop from computation to experimental validation — but the disease models are <strong>IBD and colitis</strong>, not yet obesity, T2D, or frailty.</p>
@@ -773,7 +893,7 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
         <text x="16" y="90" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="700" fill="#101d33">metBMI</text>
         <text x="16" y="134" font-size="30" font-weight="700" fill="#101d33">1,408<tspan dx="7" font-size="13" font-weight="400" fill="#59636f">people</tspan></text>
         <text x="16" y="154" font-size="12.5" fill="#59636f">Deep multi-omics defines a</text>
-        <text x="16" y="170" font-size="12.5" fill="#59636f">metabolome-defined obesity</text>
+        <text x="16" y="170" font-size="12.5" fill="#59636f">metabolome-informed obesity</text>
         <text x="16" y="212" font-size="30" font-weight="700" fill="#0e6f6a">2–5×<tspan dx="7" font-size="13" font-weight="400" fill="#59636f">odds</tspan></text>
         <g font-size="13" fill="#1c2a3a">
           <text x="16" y="239">Higher-than-expected metBMI →</text>
@@ -805,9 +925,9 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
         <text x="268" y="198" font-size="11" font-weight="700" letter-spacing="0.09em" fill="#f7f4ee">RISK MODEL</text>
         <text x="268" y="236" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#101d33">OMICmAge</text>
         <g font-size="13" fill="#1c2a3a">
-          <text x="268" y="260">Biological age from multi-omics + EHR</text>
+          <text x="268" y="260">DNAm multi-omic clock, discovery 3,451</text>
           <text x="268" y="276">Linked to chronic disease and mortality</text>
-          <text x="268" y="292">Validated in <tspan font-weight="700" fill="#101d33">3,451–18,672</tspan></text>
+          <text x="268" y="292">Validated in <tspan font-weight="700" fill="#101d33">14,213</tspan> and <tspan font-weight="700" fill="#101d33">18,672</tspan></text>
         </g>
         <text x="268" y="314" font-size="11" font-style="italic" fill="#59636f">OMICmAge, Nat Aging 2026</text>
 
@@ -837,15 +957,15 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
           <text x="576" y="230">Multimodal ageing clocks +</text>
           <text x="576" y="247"><tspan font-style="italic">in silico</tspan> perturbation</text>
         </g>
-        <text x="576" y="272" font-size="12" font-style="italic" fill="#0e6f6a">Maximum predictive power;</text>
-        <text x="576" y="288" font-size="12" font-style="italic" fill="#0e6f6a">still lacks agent autonomy.</text>
+        <text x="576" y="272" font-size="12" font-style="italic" fill="#0e6f6a">Prototype report-generating agent</text>
+        <text x="576" y="288" font-size="12" font-style="italic" fill="#0e6f6a">only; no autonomous discovery shown.</text>
         <text x="576" y="310" font-size="11" font-style="italic" fill="#59636f">AURORA, Cell Metab 2026</text>
 
         <!-- rung 4 · the empty agentic rung -->
         <rect x="869" y="29" width="290" height="294" rx="6" fill="#fbf6ea" stroke="#8a5a00" stroke-width="2" stroke-dasharray="7 6"/>
         <text x="1014" y="132" text-anchor="middle" font-size="72" font-weight="700" fill="#8a5a00">0</text>
-        <text x="1014" y="162" text-anchor="middle" font-size="17" font-weight="700" fill="#8a5a00">studies found</text>
-        <text x="1014" y="184" text-anchor="middle" font-size="13" fill="#3d4a57">in obesity, type 2 diabetes or frailty</text>
+        <text x="1014" y="162" text-anchor="middle" font-size="17" font-weight="700" fill="#8a5a00">validated agentic studies</text>
+        <text x="1014" y="184" text-anchor="middle" font-size="13" fill="#3d4a57">found in obesity, T2D or frailty</text>
         <line x1="922" y1="203" x2="1106" y2="203" stroke="#dbc9a6" stroke-width="1"/>
         <g font-size="12.5" fill="#3d4a57" text-anchor="middle">
           <text x="1014" y="227"><tspan font-weight="700" fill="#8a5a00">What&rsquo;s missing:</tspan> an agent that</text>
@@ -862,8 +982,8 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
         <rect x="16" y="376" width="64" height="19" rx="9.5" fill="#e3e8ef"/>
         <text x="48" y="389.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#2c3d5c">REVIEW</text>
         <text x="92" y="391" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" fill="#101d33">GLP-1 receptor agonists</text>
-        <text x="16" y="415" font-size="13" fill="#1c2a3a">Response prediction from genetic · metabolic · microbial · clinical data</text>
-        <text x="16" y="433" font-size="13" fill="#1c2a3a">Review — promising, but no validated predictor yet.</text>
+        <text x="16" y="415" font-size="13" fill="#1c2a3a">GLP-1RA response varies widely by genetic, metabolomic, and microbial factors; </text>
+        <text x="16" y="433" font-size="13" fill="#1c2a3a">no validated multi-omics predictor exists yet.</text>
         <text x="556" y="433" text-anchor="end" font-size="11" font-style="italic" fill="#59636f">Front Pharmacol 2026</text>
 
         <!-- frailty: negative claim -->
@@ -875,16 +995,16 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
         <text x="604" y="433" font-size="13" fill="#1c2a3a">for this community to fill.</text>
 
         <!-- takeaway: folds in the old caveat bar -->
-        <text x="580" y="474" text-anchor="middle" font-size="13.5" font-style="italic" fill="#59636f">Takeaway: predictive models and in silico perturbation exist — but all of it is retrospective, clinical utility is unproven, and the agentic rung is empty.</text>
+        <text x="580" y="474" text-anchor="middle" font-size="13.5" font-style="italic" fill="#59636f">Takeaway: predictive models and in silico perturbation exist — but all of it is retrospective, clinical utility is unproven, and the validated agentic rung is empty.</text>
       </svg>
       <ul class="ev-fallback" role="list">
-        <li><strong>metBMI</strong> <span class="ev-type">Multi-omics analysis</span> — 1,408 people; deep multi-omics defined a metabolome-defined obesity metric; higher-than-expected metBMI carried 2–5× odds of diabetes, fatty liver and insulin resistance. <span class="cite">Nat Med 2026</span></li>
+        <li><strong>metBMI</strong> <span class="ev-type">Multi-omics analysis</span> — 1,408 people; deep multi-omics defined a metabolome-informed obesity metric; higher-than-expected metBMI carried 2–5× odds of diabetes, fatty liver and insulin resistance. <span class="cite">Nat Med 2026</span></li>
         <li><strong>BiomeGPT</strong> <span class="ev-type">Foundation model</span> — pretrained on 13,500 human gut metagenomes across 34 phenotypes; predicts disease, including T2D. <span class="cite">Preprint 2026</span></li>
-        <li><strong>OMICmAge</strong> <span class="ev-type">Risk model</span> — biological age from multi-omics + electronic health records; linked to chronic disease and mortality; validated in 3,451–18,672. <span class="cite">Nat Aging 2026</span></li>
-        <li><strong>AURORA</strong> <span class="ev-type">Generative model</span> — 7 modalities, 581,763 samples from 425,258 people; multimodal ageing clocks and <em>in silico</em> perturbation. Maximum predictive power; still lacks agent autonomy. <span class="cite">Cell Metab 2026</span></li>
+        <li><strong>OMICmAge</strong> <span class="ev-type">Risk model</span> — DNA-methylation-based multi-omic clock trained to predict an EMR-derived mortality measure; linked to chronic disease and mortality; discovery n = 3,451, validated in n = 14,213 and n = 18,672. <span class="cite">Nat Aging 2026</span></li>
+        <li><strong>AURORA</strong> <span class="ev-type">Generative model</span> — 7 modalities, 581,763 samples from 425,258 people; multimodal ageing clocks and <em>in silico</em> perturbation. Includes a prototype AI agent that turns single-modality input into a multimodal report (proof of concept); autonomous biomarker discovery is not demonstrated. <span class="cite">Cell Metab 2026</span></li>
         <li><strong>GLP-1 receptor agonists</strong> <span class="ev-type">Review</span> — response prediction from genetic, metabolic, microbial and clinical data; promising, but no validated predictor yet. <span class="cite">Front Pharmacol 2026</span></li>
         <li class="gap"><strong>Frailty</strong> <span class="ev-type">Negative claim</span> — no agentic study found in our literature search: an open gap for this community to fill.</li>
-        <li><strong>Agentic study</strong> <span class="ev-type">Missing rung</span> — 0 studies found in obesity, type 2 diabetes or frailty. What&rsquo;s missing is an agent that plans, uses tools, checks its own work, and validates. All of this evidence is retrospective; clinical utility is unproven.</li>
+        <li><strong>Agentic study</strong> <span class="ev-type">Missing rung</span> — 0 validated agentic studies found in obesity, type 2 diabetes or frailty; AURORA&rsquo;s prototype agent is a proof of concept, not a validated autonomous workflow. What&rsquo;s missing is an agent that plans, uses tools, checks its own work, and validates. All of this evidence is retrospective; clinical utility is unproven.</li>
       </ul>
     </figure>
   </div>
@@ -968,48 +1088,28 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
 <section class="slide" id="benchmarks" data-section="Evidence" aria-label="How good are agents: benchmarks">
   <div class="slide-inner">
     <p class="kicker">How good are the agents, really?</p>
-    <h2>Benchmarks: Strong on Scoped Tasks, Fragile on Open Discovery</h2>
+    <h2>Benchmark scores depend on format, curation and setup</h2>
     <div class="cols-64">
       <figure>
-        <svg viewBox="0 0 640 380" role="img" aria-label="Bar chart: BixBench original frontier models 17 percent; BixBench-Verified-50 with skills 88 and 98 percent">
-          <!-- gridlines -->
-          <g stroke="#d9d3c7" stroke-width="1">
-            <line x1="70" y1="300" x2="610" y2="300"/><line x1="70" y1="232.5" x2="610" y2="232.5"/>
-            <line x1="70" y1="165" x2="610" y2="165"/><line x1="70" y1="97.5" x2="610" y2="97.5"/>
-            <line x1="70" y1="30"  x2="610" y2="30"/>
-          </g>
-          <g font-size="12.5" fill="#59636f" text-anchor="end">
-            <text x="62" y="304">0</text><text x="62" y="236">25</text><text x="62" y="169">50</text>
-            <text x="62" y="101">75</text><text x="62" y="34">100</text>
-          </g>
-          <text x="20" y="165" font-size="13" fill="#59636f" transform="rotate(-90 20 165)" text-anchor="middle">Accuracy (%) on task questions</text>
-          <!-- bars: scale 2.7 px per % ; baseline y=300 -->
-          <rect x="100" y="254.1" width="105" height="45.9" fill="#8a8f98"/>
-          <text x="152" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">17%</text>
-          <rect x="285" y="62.4" width="105" height="237.6" fill="#0e6f6a"/>
-          <text x="337" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">88.0%</text>
-          <rect x="445" y="35.4" width="105" height="264.6" fill="#101d33"/>
-          <text x="497" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">98.0%</text>
-          <g font-size="12.5" fill="#59636f" text-anchor="middle">
-            <text x="152" y="320">BixBench</text>
-            <text x="152" y="336">GPT-4o + Claude 3.5</text>
-            <text x="152" y="352">(open-answer)</text>
-            <text x="337" y="320">Verified-50</text>
-            <text x="337" y="336">GPT-5.4 + skills</text>
-            <text x="497" y="320">Verified-50</text>
-            <text x="497" y="336">GPT-5.5 + skills + web</text>
-          </g>
-          <line x1="255" y1="30" x2="255" y2="340" stroke="#aab6c6" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <text x="340" y="374" text-anchor="middle" font-size="12.5" fill="#8a5a00" font-style="italic">Different models, subsets, and skill setups — not directly comparable.</text>
-        </svg>
-        <figcaption>Takeaway: the same benchmark family yields 17% or 98% depending on subset and skills — headline scores are setup-dependent.</figcaption>
+        <svg viewBox="0 0 640 380" role="img" aria-label="Two-panel bar chart. Panel A, BixBench v3 open-answer: GPT-4o 15 percent, Claude 3.5 Sonnet 21 percent. Panel B, BixBench-Verified-50 multiple-choice with skills: 84, 88 and 98 percent. Panels are not directly comparable.">
+<g stroke="#d9d3c7" stroke-width="1"><line x1="70" y1="300" x2="610" y2="300"/><line x1="70" y1="232.5" x2="610" y2="232.5"/><line x1="70" y1="165" x2="610" y2="165"/><line x1="70" y1="97.5" x2="610" y2="97.5"/><line x1="70" y1="30" x2="610" y2="30"/></g>
+<g font-size="12.5" fill="#59636f" text-anchor="end"><text x="62" y="304">0</text><text x="62" y="236">25</text><text x="62" y="169">50</text><text x="62" y="101">75</text><text x="62" y="34">100</text></g>
+<text x="20" y="165" font-size="13" fill="#59636f" transform="rotate(-90 20 165)" text-anchor="middle">Accuracy (%)</text>
+<g font-size="12.5" font-weight="700" fill="#101d33" text-anchor="middle"><text x="165" y="14">A · BixBench v3, open-answer</text><text x="450" y="14">B · Verified-50, multiple-choice</text></g>
+<line x1="270" y1="22" x2="270" y2="345" stroke="#aab6c6" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="285" y1="232.5" x2="610" y2="232.5" stroke="#8a5a00" stroke-width="1.5" stroke-dasharray="5 4"/><text x="608" y="226" text-anchor="end" font-size="11" font-style="italic" fill="#8a5a00">chance = 25% (4 options)</text>
+<rect x="95" y="259.5" width="60" height="40.5" fill="#8a8f98"/><text x="125" y="251.5" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">15%</text><rect x="175" y="243.3" width="60" height="56.7" fill="#8a8f98"/><text x="205" y="235.3" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">21%</text><rect x="300" y="73.2" width="60" height="226.8" fill="#1c3557"/><text x="330" y="65.2" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">84%</text><rect x="385" y="62.4" width="60" height="237.6" fill="#0e6f6a"/><text x="415" y="54.4" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">88%</text><rect x="470" y="35.4" width="60" height="264.6" fill="#101d33"/><text x="500" y="27.4" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3a">98%</text>
+<g font-size="12" fill="#59636f" text-anchor="middle"><text x="125" y="320">GPT-4o</text><text x="205" y="320">Claude 3.5</text><text x="205" y="336">Sonnet</text><text x="330" y="320">Opus 4.7</text><text x="330" y="336">+ skills</text><text x="415" y="320">GPT-5.4</text><text x="415" y="336">+ skills</text><text x="500" y="320">GPT-5.5</text><text x="500" y="336">+ skills</text><text x="500" y="352">+ web</text></g>
+<text x="340" y="374" text-anchor="middle" font-size="12.5" fill="#8a5a00" font-style="italic">Different task format, subset and setup — not directly comparable.</text>
+</svg>
+        <figcaption>Panel A: BixBench v3 (Oct 2025; 61 scenarios, 205 questions), open-answer. Panel B: BixBench-Verified-50, a curated 50-question subset scored as four-option multiple choice, from a single-author, non-peer-reviewed preprint; only the 98% run had web access. Format, question set and agent setup differ, so bars must not be compared across panels.</figcaption>
       </figure>
       <div>
         <ul class="points" role="list">
-          <li>On <strong>BixBench</strong> (2025), GPT-4o and Claude 3.5 Sonnet reached only <strong>17%</strong> on open-answer questions — far from reliable.</li>
-          <li>K-Dense&rsquo;s agentic platform reached <strong>29.2%</strong> on the same benchmark — better than a raw model, still far from reliable.</li>
-          <li><strong>BixBench-Verified-50</strong> revised ambiguous items; skill-augmented 2026 agents then reached <strong>88–98%</strong>. Same task family — very different story.</li>
-          <li>Robustness tests reveal <strong>failure modes</strong> even when the requested final artifacts look correct.</li>
+		  <li><strong>BixBench</strong> (Bioinformatics Benchmark) is an evaluation benchmark developed by FutureHouse to test whether AI agents can autonomously perform real-world bioinformatics and computational biology research: explore raw biological datasets, use of Jupyter notebook workflows, write and execute code (in Python, R, or Bash), and validate scientific hypotheses.</li>
+          <li>On <strong>BixBench</strong> (v3, 2025), Claude 3.5 Sonnet reached <strong>21%</strong> and GPT-4o <strong>15%</strong> on open-answer questions — far from reliable.</li>
+          <li>On the original BixBench release (53 scenarios, 296 questions), K-Dense Analyst reached <strong>29.2%</strong> (arXiv v1; 34.4% in v2) versus 22.9% for GPT-5 — better than a raw model, still far from reliable, and not directly comparable with Panel A.</li>
+          <li><strong>BixBench-Verified-50</strong> is a curated, multiple-choice subset; skill-augmented 2026 agents reached <strong>84–98%</strong> in one preprint. Same task family, different format — not a head-to-head comparison.</li>
         </ul>
         <p class="message">Headline scores are <strong>self-reported and subset-dependent</strong>. Agents are strong on well-scoped, verifiable analyses; open-ended discovery remains fragile.</p>
       </div>
@@ -1108,9 +1208,9 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
       <div>
         <ol class="shifts" role="list">
           <li><strong>Single models → agent teams.</strong> One request now launches a team that plans, executes and cross-checks an integrated multi-omics analysis — not a single script. <span class="cite">BioGAIP, J Genet Genomics 2026</span></li>
-          <li><strong>Static markers → biological age.</strong> Microbiome and multi-omic clocks separate age-driven from metabolism-driven risk: 10,207 adults, 21 metabolic traits, divergent signatures of cardiovascular risk. <span class="cite">Wang et al., Nat Med 2024 · OMICmAge, Nat Aging 2026</span></li>
-          <li><strong>Correlation → perturbation.</strong> <em>In silico</em> knockout and intervention modelling across seven modalities — 581,763 samples — predicts response before a trial. <span class="cite">AURORA, Cell Metab 2026</span></li>
-          <li><strong>Wearables → molecular candidates.</strong> Google&rsquo;s framework turns sensor time series into ranked hypotheses, then attacks them with an 11-check adversarial battery. <span class="cite">CoDaS, arXiv 2026</span></li>
+          <li><strong>Static markers → biological age.</strong> A gut-microbiome age signature separates age-driven from metabolism-driven cardiovascular risk (10,207 participants aged 40–93, 21 metabolic parameters); multi-omic clocks such as OMICmAge extend this to molecular layers. <span class="cite">Wang et al., Nat Med 2024 · OMICmAge, Nat Aging 2026</span></li>
+          <li><strong>Correlation → perturbation.</strong> <em>In silico</em> perturbation analyses predict intervention and drug responses, validated in longitudinal cohorts — seven modalities, 581,763 samples. <span class="cite">AURORA, Cell Metab 2026</span></li>
+          <li><strong>Wearables → candidate digital biomarkers.</strong> Google&rsquo;s framework turns sensor time series into ranked, hypothesis-generating candidates (not causal evidence), then attacks them with an 11-check adversarial battery. <span class="cite">CoDaS, arXiv 2026</span></li>
           <li><strong>Isolated studies → One Health.</strong> The same agentic stack must reason across human, animal and environmental microbiomes — with causality and provenance intact. <span class="cite">One Exposome, Front Public Health 2026</span></li>
         </ol>
       </div>
@@ -1148,7 +1248,7 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
           <li><strong>The bottleneck has moved from analysis to validation.</strong> Invest in prospective cohorts, external validation, and standardized agent benchmarks for metabolic omics.</li>
           <li><strong>The evidence must remain biological.</strong> Agents compress the loop from question to candidate; causality, wet-lab validation, and clinical judgement stay human.</li>
         </ol>
-        <p class="quote">&ldquo;Agents will not replace validation. They will decide how fast we get to it.&rdquo;</p>
+        <p class="quote">&ldquo;Agents will not replace validation.<br>They will decide how fast we get to it.&rdquo;</p>
       </div>
       <aside class="qr-panel" aria-label="QR code for the online slides">
         <p class="qr-kicker">Take the slides with you</p>
@@ -1169,24 +1269,22 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
       <ol role="list">
         <li>Huang K, et al. Biomni: A general-purpose biomedical AI agent. bioRxiv 2025. <a href="https://doi.org/10.1101/2025.05.30.656746" target="_blank" rel="noopener">doi:10.1101/2025.05.30.656746</a> · <a href="https://github.com/snap-stanford/Biomni" target="_blank" rel="noopener">code</a></li>
         <li>Xiao Y, et al. CellAgent: An LLM-driven multi-agent framework for automated single-cell data analysis. arXiv:2407.09811, 2024. <a href="https://arxiv.org/abs/2407.09811" target="_blank" rel="noopener">arxiv.org/abs/2407.09811</a> · <a href="https://github.com/liu-shiqiang/CellAgent" target="_blank" rel="noopener">code</a></li>
-        <li>Li O, et al. K-Dense Analyst: Towards fully automated scientific analysis. arXiv:2508.07043, 2025. <a href="https://arxiv.org/abs/2508.07043" target="_blank" rel="noopener">arxiv.org/abs/2508.07043</a></li>
+        <li>Li O, et al. K-Dense Analyst: Towards fully automated scientific analysis. arXiv:2508.07043, 2025 (v1, 9 Aug 2025; v2, 29 Sep 2025). <a href="https://arxiv.org/abs/2508.07043" target="_blank" rel="noopener">arxiv.org/abs/2508.07043</a></li>
         <li>Lu P, et al. Eubiota: Modular agentic AI for autonomous discovery in the gut microbiome. Preprint 2026. <a href="https://doi.org/10.64898/2026.02.27.708412" target="_blank" rel="noopener">doi:10.64898/2026.02.27.708412</a> · <a href="https://github.com/lupantech/Eubiota" target="_blank" rel="noopener">code</a></li>
         <li>Aminian-Dehkordi J, et al. KODA: An agentic framework for KEGG Orthology-driven discovery of antimicrobial drug targets in gut microbiome. bioRxiv 2025. <a href="https://doi.org/10.1101/2025.05.27.656480" target="_blank" rel="noopener">doi:10.1101/2025.05.27.656480</a></li>
         <li>Zhang H, et al. MetaClaw: An auditable AI agent for end-to-end, multi-directional metagenomic and multi-omics analysis. Preprint 2026. <a href="https://doi.org/10.64898/2026.07.21.739769" target="_blank" rel="noopener">doi:10.64898/2026.07.21.739769</a> · <a href="https://github.com/BGI-AI-models/MetaClaw" target="_blank" rel="noopener">code</a></li>
-        <li>Mitchener L, et al. BixBench: A comprehensive benchmark for LLM-based agents in computational biology. arXiv:2503.00096, 2025. <a href="https://arxiv.org/abs/2503.00096" target="_blank" rel="noopener">arxiv.org/abs/2503.00096</a></li>
+        <li>Mitchener L, et al. BixBench: A comprehensive benchmark for LLM-based agents in computational biology. arXiv:2503.00096, 2025 (v3, 8 Oct 2025). <a href="https://arxiv.org/abs/2503.00096" target="_blank" rel="noopener">arxiv.org/abs/2503.00096</a></li>
         <li>Zhang X. Skill-augmented frontier agents nearly saturate BixBench-Verified-50. Preprint 2026. <a href="https://doi.org/10.64898/2026.04.28.721523" target="_blank" rel="noopener">doi:10.64898/2026.04.28.721523</a></li>
         <li>Chakaroun RM, et al. Multi-omic definition of metabolic obesity through adipose tissue–microbiome interactions. Nat Med 2026. <a href="https://doi.org/10.1038/s41591-025-04009-7" target="_blank" rel="noopener">doi:10.1038/s41591-025-04009-7</a></li>
-        <li>Medearis NA, et al. BiomeGPT: A taxonomy-aware foundation model for the human microbiome. Preprint 2026. <a href="https://doi.org/10.64898/2026.01.05.697599" target="_blank" rel="noopener">doi:10.64898/2026.01.05.697599</a></li>
+        <li>Medearis NA, et al. BiomeGPT: A foundation model for the human gut microbiome. Preprint 2026. <a href="https://doi.org/10.64898/2026.01.05.697599" target="_blank" rel="noopener">doi:10.64898/2026.01.05.697599</a></li>
         <li>Chen Q, et al. OMICmAge quantifies biological age by integrating multi-omics with electronic medical records. Nat Aging 2026;6(3):722–737. <a href="https://doi.org/10.1038/s43587-026-01073-7" target="_blank" rel="noopener">doi:10.1038/s43587-026-01073-7</a></li>
         <li>Chen J, et al. AURORA: A generative AI framework unifies human multi-omics to model aging, metabolic health, and intervention response. Cell Metab 2026. <a href="https://doi.org/10.1016/j.cmet.2026.03.014" target="_blank" rel="noopener">doi:10.1016/j.cmet.2026.03.014</a></li>
-        <li>Yang T, et al. The rise and potential opportunities of large language model agents in bioinformatics and biomedicine. Brief Bioinform 2025. <a href="https://doi.org/10.1093/bib/bbaf601" target="_blank" rel="noopener">doi:10.1093/bib/bbaf601</a></li>
         <li>Elashi AA, et al. Insights from multi-omics on GLP-1 receptor agonists in type 2 diabetes and obesity. Front Pharmacol 2026. <a href="https://doi.org/10.3389/fphar.2026.1812193" target="_blank" rel="noopener">doi:10.3389/fphar.2026.1812193</a></li>
         <li>Coecke S, Hartung T. Towards the One Exposome: Harnessing artificial intelligence and digital health technologies across One Health toxicology, new approach methodologies, and environmental public health. Front Public Health 2026. <a href="https://doi.org/10.3389/fpubh.2026.1921273" target="_blank" rel="noopener">doi:10.3389/fpubh.2026.1921273</a></li>
-        <li>Liu Y, et al. Benchmarking LLM-based agents for single-cell omics analysis. Genome Biol 2026. <a href="https://doi.org/10.1186/s13059-026-03998-z" target="_blank" rel="noopener">doi:10.1186/s13059-026-03998-z</a></li>
         <li>Gao Y, et al. Wekemo Bioincloud 2026: An AI-enabled platform for standardized multi-omics data analyses. iMeta 2026. <a href="https://doi.org/10.1002/imt2.70149" target="_blank" rel="noopener">doi:10.1002/imt2.70149</a></li>
         <li>Zhang J, Guo P, Jiang G. BioGAIP: a scalable and robust LLM-powered multi-agent system for automated bioinformatics tasks. J Genet Genomics 2026. <a href="https://doi.org/10.1016/j.jgg.2026.09.013" target="_blank" rel="noopener">doi:10.1016/j.jgg.2026.09.013</a></li>
         <li>Wang T, Shi Z, Ren H, et al. Divergent age-associated and metabolism-associated gut microbiome signatures modulate cardiovascular disease risk. Nat Med 2024;30(6):1722–1731. <a href="https://doi.org/10.1038/s41591-024-03038-y" target="_blank" rel="noopener">doi:10.1038/s41591-024-03038-y</a></li>
-        <li>Kim Y, et al. An AI Co-Data-Scientist for Prioritizing Candidate Biomarkers from Wearable Sensor Data. arXiv:2604.14615, 2026. <a href="https://arxiv.org/abs/2604.14615" target="_blank" rel="noopener">arxiv.org/abs/2604.14615</a></li>
+        <li>Kim Y, et al. CoDaS: AI Co-Data-Scientist for Biomarker Discovery via Wearable Sensors (PDF title: An AI Co-Data-Scientist for Prioritizing Candidate Biomarkers from Wearable Sensor Data). arXiv:2604.14615, 2026. <a href="https://arxiv.org/abs/2604.14615" target="_blank" rel="noopener">arxiv.org/abs/2604.14615</a></li>
       </ol>
     </div>
     <div class="disclosure">
@@ -1225,6 +1323,25 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
   var btnNext = document.getElementById("btn-next");
   var current = 0;
 
+  /* Deck-wide figure numbering: count visible captioned figures in document order.
+     Inactive slides use display:none, so CSS counters cannot see their figures. */
+  var figureNum = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("main figure"), function (fig) {
+    if (fig.closest("[hidden]") || !fig.querySelector(":scope > figcaption")) { return; }
+    figureNum += 1;
+    fig.style.setProperty("--fig-label", '"Figure ' + figureNum + '"');
+  });
+
+  /* Shrink-to-fit: scale a slide's content so dense slides never need scrolling on desktop */
+  function fit() {
+    var s = slides[current], inner = s.querySelector(".slide-inner");
+    if (!inner) { return; }
+    inner.style.zoom = 1;
+    if (window.innerWidth <= 900) { return; }
+    var z = 1;
+    while (s.scrollHeight > s.clientHeight + 1 && z > 0.5) { z -= 0.03; inner.style.zoom = z.toFixed(2); }
+  }
+
   function clamp(i) { return Math.max(0, Math.min(slides.length - 1, i)); }
 
   function show(i, updateHash) {
@@ -1243,6 +1360,9 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
     slides[current].scrollTop = 0;
     window.scrollTo(0, 0);
     requestAnimationFrame(function () { slides[current].scrollTop = 0; });
+    document.body.classList.toggle("on-light", !slides[current].classList.contains("dark"));
+    fit();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
   }
 
   function next() { show(current + 1); }
@@ -1333,6 +1453,7 @@ table.cmp tr.ours td{ background:rgba(43,179,163,0.14); font-weight:700; }
     return false;
   }
   window.addEventListener("hashchange", fromHash);
+  window.addEventListener("resize", fit);
   if (!fromHash()) show(0);
 })();
 </script>
